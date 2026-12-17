@@ -10,4 +10,6 @@ const app = ["core.js", "views.js", "players.js", "labs.js", "main.js"].map(src)
 const js = '(function () {\n"use strict";\n' + data + "\n" + app + "\n})();";
 const out = src("template.html").replace("/*CSS*/", () => src("style.css")).replace("/*JS*/", () => js);
 fs.writeFileSync(path.join(root, "index.html"), out);
+fs.mkdirSync(path.join(root, "public"), { recursive: true });
+fs.writeFileSync(path.join(root, "public", "index.html"), out); // dossier servi par Cloudflare
 console.log("index.html :", Math.round(out.length / 1024), "Ko");
