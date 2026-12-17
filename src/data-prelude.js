@@ -4,7 +4,7 @@ const SUBJECTS = [
   { id: "macro", name: "Macroéconomie 1", short: "Macro", who: "P. Musso · L1 MIASHS · Université Côte d’Azur",
     blurb: "Circuit, multiplicateurs, banque centrale, IS-LM", themes: [] },
   { id: "intro", name: "Introduction à l’analyse économique", short: "Intro éco", who: "SPEA12 · L1 portail SITE",
-    blurb: "Cycles, croissance, crises, financement, politiques, commerce, monnaie", themes: [] }
+    blurb: "Cycles, croissance, crises, financement, politiques, commerce, monnaie, dissertation", themes: [] }
 ];
 const THEMES = [];
 const H   = (x) => ({ t: "h", x });

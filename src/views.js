@@ -11,7 +11,7 @@ function go(r) {
   try { if ((location.hash || "").slice(1) !== r) location.hash = r; } catch (e) { /* pas de hash dans ce cadre */ }
   render();
 }
-const numOf = (t) => pad((t.num.match(/\d+/) || ["0"])[0]);
+const numOf = (t) => ((t.num.match(/\d+/) || [""])[0] ? pad(t.num.match(/\d+/)[0]) : "§");
 
 function top(crumb, back) {
   const d = daysToExam();
@@ -78,7 +78,7 @@ VIEWS.home = () => {
   const week = days.map((d, i) => '<i class="' + (d.v >= goal ? "on " : "") + (i === 6 ? "today" : "") + '" style="height:' + Math.max(6, Math.round(44 * d.v / mx)) + 'px" title="' + d.k + " : " + d.v + ' réponses"></i>').join("");
   const subj = SUBJECTS.map((s) => {
     const st = scopeStats(s.id);
-    return '<button class="card subj s-' + s.id + '" data-go="' + s.id + '"><div class="subjtop"><div><div class="eyebrow">' + (s.id === "macro" ? "Macro · 4 chapitres" : "Intro · 7 séances") + '</div><h3 class="stitle">' + esc(s.name) + "</h3></div>" + ring(st.pct, 64, 6, st.pct + "%") + "</div>" +
+    return '<button class="card subj s-' + s.id + '" data-go="' + s.id + '"><div class="subjtop"><div><div class="eyebrow">' + (s.id === "macro" ? "Macro · 4 chapitres" : "Intro · 7 séances + dissertation") + '</div><h3 class="stitle">' + esc(s.name) + "</h3></div>" + ring(st.pct, 64, 6, st.pct + "%") + "</div>" +
       '<div class="sub">' + esc(s.blurb) + '</div><div class="meta"><div class="stat"><b>' + st.themes + "</b><small>thèmes</small></div><div class=\"stat\"><b>" + st.cm + "/" + st.ctot + "</b><small>cartes maîtrisées</small></div><div class=\"stat\"><b>" + st.qc + "/" + st.qtot + "</b><small>QCM réussis</small></div></div></button>";
   }).join("");
   const order = THEMES.map((t) => ({ t, s: themeStats(t) })).sort((a, b) => a.s.pct - b.s.pct).slice(0, 4);
@@ -119,7 +119,7 @@ function subjectView(id) {
       .map((t) => '<button class="card tool" data-go="' + t[0] + '">' + ic(t[1]) + "<b>" + t[2] + "</b><span>" + t[3] + "</span></button>").join("") + "</div>" :
     '<div class="sectionhead"><h2>À connaître par cœur</h2></div><div class="tools"><button class="card tool" data-go="keys-intro">' + ic("hash") + "<b>Dates et chiffres</b><span>Toutes les dates, durées et noms, en mode test</span></button></div>";
   const html = top("<b>" + s.short + "</b>", "home") +
-    '<div class="shead"><div><div class="eyebrow">' + (id === "macro" ? "Macroéconomie · 4 chapitres" : "Introduction · 7 séances") + '</div><h1 class="h1">' + esc(s.name).replace(/(\S+)$/, "<em>$1</em>") + '</h1><p class="lede" style="margin-bottom:0">' + esc(s.who) + "</p></div>" + ring(st.pct, 112, 9, st.pct + "%", "maîtrise") + "</div>" +
+    '<div class="shead"><div><div class="eyebrow">' + (id === "macro" ? "Macroéconomie · 4 chapitres" : "Introduction · 7 séances + méthode") + '</div><h1 class="h1">' + esc(s.name).replace(/(\S+)$/, "<em>$1</em>") + '</h1><p class="lede" style="margin-bottom:0">' + esc(s.who) + "</p></div>" + ring(st.pct, 112, 9, st.pct + "%", "maîtrise") + "</div>" +
     '<div class="row" style="margin-bottom:26px"><button class="btn primary" data-go="play-cards-' + id + '">' + ic("cards") + " Flashcards" + (st.due ? " · " + st.due + " à revoir" : "") + '</button><button class="btn" data-go="play-quiz-' + id + '">' + ic("quiz") + " QCM de la matière</button><button class=\"btn ghost\" data-go=\"session-" + id + '">' + ic("zap") + " Séance rapide</button></div>" +
     '<div class="themes">' + themes + lock + "</div>" + labs;
   return { html, cls: "s-" + id };
@@ -132,7 +132,7 @@ VIEWS.t = (args) => {
   const t = THM[args[0]]; if (!t) return VIEWS.home();
   const tab = args[1] || "fiche"; const x = themeStats(t); const s = SUB[t.subject];
   const tabs = [["fiche", "Fiche", "doc", ""], ["todo", "À savoir", "list", x.todo + "/" + x.ttot], ["cards", "Cartes", "cards", t.cards.length], ["quiz", "QCM", "quiz", t.quiz.length]];
-  if (t.exos && t.exos.length) tabs.push(["exos", "TD corrigés", "sigma", t.exos.length]);
+  if (t.exos && t.exos.length) tabs.push(["exos", t.exosLabel || "TD corrigés", "sigma", t.exos.length]);
   const tabHtml = '<div class="tabs" role="tablist">' + tabs.map((tb) => '<button class="tab ' + (tb[0] === tab ? "on" : "") + '" role="tab" data-go="t-' + t.id + "-" + tb[0] + '">' + ic(tb[2]) + "<span>" + tb[1] + "</span>" + (tb[3] !== "" ? '<span class="n">' + tb[3] + "</span>" : "") + "</button>").join("") + "</div>";
   const body = { fiche: tabFiche, todo: tabTodo, cards: tabCards, quiz: tabQuiz, exos: tabExos }[tab] || tabFiche;
   const b = body(t, x);
@@ -193,7 +193,7 @@ function tabQuiz(t, x) {
 }
 
 function tabExos(t) {
-  const html = '<div class="row" style="margin-bottom:16px"><p class="mut" style="margin:0;flex:1">Cherche d’abord sur papier, puis ouvre la correction étape par étape.</p><button class="btn sm" data-act="stepall">Tout ouvrir / fermer</button></div><div class="exos">' +
+  const html = '<div class="row" style="margin-bottom:16px"><p class="mut" style="margin:0;flex:1">Cherche d’abord sur papier, puis ouvre chaque étape.</p><button class="btn sm" data-act="stepall">Tout ouvrir / fermer</button></div><div class="exos">' +
     t.exos.map((e) => '<div class="card exo"><h2 class="h2">' + md(e.title) + '</h2><p class="enonce">' + md(e.intro) + "</p>" + e.steps.map((st) => '<div class="step"><button data-act="step"><span>' + md(st[0]) + "</span>" + ic("chev") + '</button><div class="sol">' + md(st[1]) + "</div></div>").join("") + "</div>").join("") + "</div>";
   return { html };
 }
