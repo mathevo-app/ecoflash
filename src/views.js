@@ -46,7 +46,7 @@ function updateNav(r, out) {
   if (r.name === "t") on = THM[r.args[0]] ? THM[r.args[0]].subject : "home";
   else if (r.name === "play") { const sc = r.args[1]; on = THM[sc] ? THM[sc].subject : SUB[sc] ? sc : "session"; }
   else if (r.name === "lab" || r.name === "formulas") on = "macro";
-  else if (r.name === "keys") on = r.args[0] || "home";
+  else if (r.name === "keys" || r.name === "figs") on = r.args[0] || "home";
   else if (r.name === "examrun") on = "exam";
   $$("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === on));
 }
@@ -54,6 +54,7 @@ function updateNav(r, out) {
 /* ---------- blocs de fiche ---------- */
 function blk(b, i) {
   switch (b.t) {
+    case "fig": return figHtml(b.f);
     case "h": return '<h3 class="fh" id="sec-' + i + '">' + md(b.x) + "</h3>";
     case "p": return "<p>" + md(b.x) + "</p>";
     case "ul": return "<ul>" + b.i.map((x) => "<li>" + md(x) + "</li>").join("") + "</ul>";
@@ -89,6 +90,7 @@ VIEWS.home = () => {
     ["formulas", "sigma", "Formulaire", "Toutes les formules de Macro"],
     ["lab-islm", "sliders", "Atelier IS-LM", "Déplace les courbes, vois l’équilibre"],
     ["lab-mult", "calc", "Multiplicateurs", "Sliders et tours de relance"],
+    ["figs-macro", "trend", "Schémas", "Les notions en dessins"],
     ["keys-intro", "hash", "Dates et chiffres", "Intro éco : à connaître par cœur"],
     ["keys-macro", "hash", "Formules clés", "Macro : l’essentiel en une page"],
     ["play-quiz-all-err", "target", "Mes erreurs", "Refaire les QCM ratés"]
@@ -115,9 +117,9 @@ function subjectView(id) {
   }).join("");
   const lock = id === "macro" ? '<div class="theme locked"><div class="num">05</div><div><div class="ttl">Offre globale et demande globale ' + ic("lock") + '</div><div class="tg">Équilibre de moyen terme · les diapos du chapitre 5 ne sont pas dans tes fichiers</div></div></div>' : "";
   const labs = id === "macro" ? '<div class="sectionhead"><h2>Atelier</h2></div><div class="tools">' +
-    [["lab-islm", "sliders", "IS-LM interactif", "Sliders, courbes, équilibre"], ["lab-mult", "calc", "Multiplicateurs", "k, kG, kT, Haavelmo"], ["formulas", "sigma", "Formulaire", "Toutes les formules"], ["keys-macro", "hash", "Formules clés", "Mode test"]]
+    [["figs-macro", "trend", "Schémas", "Tout en dessins"], ["lab-islm", "sliders", "IS-LM interactif", "Sliders, courbes, équilibre"], ["lab-mult", "calc", "Multiplicateurs", "k, kG, kT, Haavelmo"], ["formulas", "sigma", "Formulaire", "Toutes les formules"], ["keys-macro", "hash", "Formules clés", "Mode test"]]
       .map((t) => '<button class="card tool" data-go="' + t[0] + '">' + ic(t[1]) + "<b>" + t[2] + "</b><span>" + t[3] + "</span></button>").join("") + "</div>" :
-    '<div class="sectionhead"><h2>À connaître par cœur</h2></div><div class="tools"><button class="card tool" data-go="keys-intro">' + ic("hash") + "<b>Dates et chiffres</b><span>Toutes les dates, durées et noms, en mode test</span></button></div>";
+    '<div class="sectionhead"><h2>À connaître par cœur</h2></div><div class="tools"><button class="card tool" data-go="figs-intro">' + ic("trend") + "<b>Schémas</b><span>Les mécanismes en dessins</span></button>" + '<button class="card tool" data-go="keys-intro">' + ic("hash") + "<b>Dates et chiffres</b><span>Toutes les dates, durées et noms, en mode test</span></button></div>";
   const html = top("<b>" + s.short + "</b>", "home") +
     '<div class="shead"><div><div class="eyebrow">' + (id === "macro" ? "Macroéconomie · 4 chapitres" : "Introduction · 7 séances + méthode") + '</div><h1 class="h1">' + esc(s.name).replace(/(\S+)$/, "<em>$1</em>") + '</h1><p class="lede" style="margin-bottom:0">' + esc(s.who) + "</p></div>" + ring(st.pct, 112, 9, st.pct + "%", "maîtrise") + "</div>" +
     '<div class="row" style="margin-bottom:26px"><button class="btn primary" data-go="play-cards-' + id + '">' + ic("cards") + " Flashcards" + (st.due ? " · " + st.due + " à revoir" : "") + '</button><button class="btn" data-go="play-quiz-' + id + '">' + ic("quiz") + " QCM de la matière</button><button class=\"btn ghost\" data-go=\"session-" + id + '">' + ic("zap") + " Séance rapide</button></div>" +

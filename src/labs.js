@@ -123,6 +123,15 @@ VIEWS.formulas = () => {
   return { html, cls: "s-macro", mount() { const i = $("#fq"); i.addEventListener("input", () => { const q = norm(i.value); $$(".frow").forEach((r) => (r.style.display = !q || r.dataset.s.includes(q) ? "" : "none")); }); } };
 };
 
+/* ---------- TOUS LES SCHÉMAS ---------- */
+VIEWS.figs = (args) => {
+  const sid = SUB[args[0]] ? args[0] : "macro";
+  const seg = '<div class="row" style="margin-bottom:20px"><div class="seg">' + SUBJECTS.map((s) => '<button class="' + (s.id === sid ? "on" : "") + '" data-go="figs-' + s.id + '">' + s.short + "</button>").join("") + "</div></div>";
+  const groups = themesOf(sid).map((t) => { const fs = FIGS.filter((f) => f.th === t.id); return fs.length ? '<div class="h3" style="margin-top:28px">' + esc(t.num + " · " + t.title) + '</div><div class="figgrid">' + fs.map(figHtml).join("") + "</div>" : ""; }).join("");
+  const html = top("<b>Schémas</b>", sid) + '<div class="eyebrow">' + esc(SUB[sid].name) + '</div><h1 class="h1 md">Comprendre <em>en un dessin</em></h1><p class="lede">Lis le schéma, cache-le, redessine-le de mémoire sur un brouillon.</p>' + seg + groups;
+  return { html, cls: "s-" + sid };
+};
+
 /* ---------- DATES ET CHIFFRES ---------- */
 VIEWS.keys = (args) => {
   const sid = SUB[args[0]] ? args[0] : "intro"; const s = SUB[sid];
