@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const src = (f) => fs.readFileSync(path.join(root, "src", f), "utf8");
-const data = ["data-prelude.js", "data-macro-1.js", "data-macro-2.js", "data-intro-1.js", "data-intro-2.js", "data-intro-3.js", "figures.js"].map(src).join("\n");
+const data = ["data-prelude.js", "data-macro-1.js", "data-macro-2.js", "data-intro-1.js", "data-intro-2.js", "data-intro-3.js", "data-intro-synth.js", "figures.js"].map(src).join("\n");
 const app = ["core.js", "views.js", "players.js", "labs.js", "main.js"].map(src).join("\n");
 const js = '(function () {\n"use strict";\n' + data + "\n" + app + "\n})();";
 const out = src("template.html").replace("/*CSS*/", () => src("style.css")).replace("/*JS*/", () => js);

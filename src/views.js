@@ -36,6 +36,7 @@ function render() {
   MOUNTED_RAW = r.raw;
   if (out.mount) out.mount();
   animateRings(main);
+  const tab = $(".tab.on", main); if (tab) tab.parentElement.scrollLeft = tab.offsetLeft - tab.parentElement.offsetLeft - 40;
   updateNav(r, out);
   if (UI.anchor) { const a = document.getElementById(UI.anchor); UI.anchor = null; if (a) a.scrollIntoView({ block: "center" }); }
   UI.focusCard = null;
@@ -79,7 +80,7 @@ VIEWS.home = () => {
   const week = days.map((d, i) => '<i class="' + (d.v >= goal ? "on " : "") + (i === 6 ? "today" : "") + '" style="height:' + Math.max(6, Math.round(44 * d.v / mx)) + 'px" title="' + d.k + " : " + d.v + ' réponses"></i>').join("");
   const subj = SUBJECTS.map((s) => {
     const st = scopeStats(s.id);
-    return '<button class="card subj s-' + s.id + '" data-go="' + s.id + '"><div class="subjtop"><div><div class="eyebrow">' + (s.id === "macro" ? "Macro · 4 chapitres" : "Intro · 7 séances + dissertation") + '</div><h3 class="stitle">' + esc(s.name) + "</h3></div>" + ring(st.pct, 64, 6, st.pct + "%") + "</div>" +
+    return '<button class="card subj s-' + s.id + '" data-go="' + s.id + '"><div class="subjtop"><div><div class="eyebrow">' + (s.id === "macro" ? "Macro · 4 chapitres" : "Intro · 7 séances + dissertation et synthèse") + '</div><h3 class="stitle">' + esc(s.name) + "</h3></div>" + ring(st.pct, 64, 6, st.pct + "%") + "</div>" +
       '<div class="sub">' + esc(s.blurb) + '</div><div class="meta"><div class="stat"><b>' + st.themes + "</b><small>thèmes</small></div><div class=\"stat\"><b>" + st.cm + "/" + st.ctot + "</b><small>cartes maîtrisées</small></div><div class=\"stat\"><b>" + st.qc + "/" + st.qtot + "</b><small>QCM réussis</small></div></div></button>";
   }).join("");
   const order = THEMES.map((t) => ({ t, s: themeStats(t) })).sort((a, b) => a.s.pct - b.s.pct).slice(0, 4);
@@ -121,7 +122,7 @@ function subjectView(id) {
       .map((t) => '<button class="card tool" data-go="' + t[0] + '">' + ic(t[1]) + "<b>" + t[2] + "</b><span>" + t[3] + "</span></button>").join("") + "</div>" :
     '<div class="sectionhead"><h2>À connaître par cœur</h2></div><div class="tools"><button class="card tool" data-go="figs-intro">' + ic("trend") + "<b>Schémas</b><span>Les mécanismes en dessins</span></button>" + '<button class="card tool" data-go="keys-intro">' + ic("hash") + "<b>Dates et chiffres</b><span>Toutes les dates, durées et noms, en mode test</span></button></div>";
   const html = top("<b>" + s.short + "</b>", "home") +
-    '<div class="shead"><div><div class="eyebrow">' + (id === "macro" ? "Macroéconomie · 4 chapitres" : "Introduction · 7 séances + méthode") + '</div><h1 class="h1">' + esc(s.name).replace(/(\S+)$/, "<em>$1</em>") + '</h1><p class="lede" style="margin-bottom:0">' + esc(s.who) + "</p></div>" + ring(st.pct, 112, 9, st.pct + "%", "maîtrise") + "</div>" +
+    '<div class="shead"><div><div class="eyebrow">' + (id === "macro" ? "Macroéconomie · 4 chapitres" : "Introduction · 7 séances + méthode et synthèse") + '</div><h1 class="h1">' + esc(s.name).replace(/(\S+)$/, "<em>$1</em>") + '</h1><p class="lede" style="margin-bottom:0">' + esc(s.who) + "</p></div>" + ring(st.pct, 112, 9, st.pct + "%", "maîtrise") + "</div>" +
     '<div class="row" style="margin-bottom:26px"><button class="btn primary" data-go="play-cards-' + id + '">' + ic("cards") + " Flashcards" + (st.due ? " · " + st.due + " à revoir" : "") + '</button><button class="btn" data-go="play-quiz-' + id + '">' + ic("quiz") + " QCM de la matière</button><button class=\"btn ghost\" data-go=\"session-" + id + '">' + ic("zap") + " Séance rapide</button></div>" +
     '<div class="themes">' + themes + lock + "</div>" + labs;
   return { html, cls: "s-" + id };
