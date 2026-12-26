@@ -1,1 +1,31 @@
-{"name":"ÉcoFlash","short_name":"ÉcoFlash","description":"Révision Macro 1 et Intro à l'analyse économique","start_url":".","display":"standalone","background_color":"#050a16","theme_color":"#050a16","lang":"fr","icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
+{
+  "name": "ÉcoFlash",
+  "short_name": "ÉcoFlash",
+  "description": "Révision de Macroéconomie 1 et d'Introduction à l'analyse économique",
+  "lang": "fr",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#1b4db3",
+  "theme_color": "#1b4db3",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

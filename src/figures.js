@@ -1,304 +1,207 @@
-/* ============ ÉcoFlash — schémas (SVG dessinés à la main, largeur 360 = un écran de téléphone) ============ */
+/* ============ ÉcoFlash — schémas (SVG, largeur 340 = un écran de téléphone) ============
+   Placés dans les fiches avec FIG("identifiant"). Chaque légende dit ce qu'il faut regarder. */
 const g_e = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const g_t = (x, y, s, cls = "", anchor = "middle") => '<text x="' + x + '" y="' + y + '" class="' + cls + '" text-anchor="' + anchor + '">' + g_e(s) + "</text>";
-/* boîte : lignes centrées, la première en gras, les suivantes en petit */
+/* boîte : première ligne en gras, les suivantes en petit */
 function g_box(x, y, w, h, lines, cls = "") {
-  const lh = 13; const y0 = y + h / 2 - ((lines.length - 1) * lh) / 2 + 4;
-  return '<rect class="bx ' + cls + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="9"/>' +
-    lines.map((l, i) => g_t(x + w / 2, y0 + i * lh, l, i ? "s" : "b")).join("");
+  const lh = 15, y0 = y + h / 2 - ((lines.length - 1) * lh) / 2 + 4.5;
+  return '<rect class="bx ' + cls + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10"/>' + lines.map((l, i) => g_t(x + w / 2, y0 + i * lh, l, i ? "s" : "b")).join("");
 }
 /* flèche le long d'une ligne brisée */
 function g_a(pts, cls = "") {
-  const n = pts.length; const [x1, y1] = pts[n - 2], [x2, y2] = pts[n - 1];
-  const d = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / d, uy = (y2 - y1) / d;
-  const bx = x2 - ux * 7, by = y2 - uy * 7;
-  const head = [[x2, y2], [bx - uy * 4, by + ux * 4], [bx + uy * 4, by - ux * 4]].map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
-  return '<polyline class="ln ' + cls + '" points="' + pts.slice(0, n - 1).concat([[bx.toFixed(1), by.toFixed(1)]]).map((p) => p.join(",")).join(" ") + '"/><polygon class="hd ' + cls + '" points="' + head + '"/>';
+  const n = pts.length, [x1, y1] = pts[n - 2], [x2, y2] = pts[n - 1], d = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / d, uy = (y2 - y1) / d, bx = x2 - ux * 8, by = y2 - uy * 8, f = (v) => v.toFixed(1);
+  const head = [[x2, y2], [bx - uy * 4.500, by + ux * 4.500], [bx + uy * 4.500, by - ux * 4.500]].map((p) => p.map(f).join(",")).join(" ");
+  return '<polyline class="ln ' + cls + '" points="' + pts.slice(0, n - 1).concat([[+f(bx), +f(by)]]).map((p) => p.join(",")).join(" ") + '"/><polygon class="hd ' + cls + '" points="' + head + '"/>';
 }
 const g_l = (x1, y1, x2, y2, cls = "") => '<line class="ln ' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>';
 const g_p = (d, cls = "") => '<path class="ln ' + cls + '" d="' + d + '"/>';
-const g_dot = (x, y, cls = "") => '<circle class="dot ' + cls + '" cx="' + x + '" cy="' + y + '" r="4"/>';
-/* chaîne verticale de boîtes reliées : [[titre, détail?, classe?], …] */
-function g_chain(steps, y = 4, x = 40, w = 280) {
+const g_dot = (x, y, cls = "", r = 5) => '<circle class="dot ' + cls + '" cx="' + x + '" cy="' + y + '" r="' + r + '"/>';
+const g_r = (x, y, w, h, cls, rx = 0) => '<rect class="' + cls + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + rx + '"/>';
+/* axes : (x0, y1) est l'origine */
+const g_axes = (x0, y0, x1, y1, xl, yl, dy = 17) => g_a([[x0, y1], [x0, y0]], "ax") + g_a([[x0, y1], [x1, y1]], "ax") + g_t(x0 - 6, y0 - 8, yl, "b", "start") + g_t(x1, y1 + dy, xl, "b", "end");
+function g_chain(steps, x, y, w, gap = 17) {
   let out = "", cy = y;
-  steps.forEach((s, i) => {
-    const h = s[1] ? 40 : 30;
-    out += g_box(x, cy, w, h, s[1] ? [s[0], s[1]] : [s[0]], s[2] || "");
-    cy += h;
-    if (i < steps.length - 1) { out += g_a([[x + w / 2, cy], [x + w / 2, cy + 17]]); cy += 17; }
-  });
-  return { out, h: cy + 6 };
+  steps.forEach((s, i) => { const h = s[1] ? 44 : 32; out += g_box(x, cy, w, h, s[1] ? [s[0], s[1]] : [s[0]], s[2] || ""); cy += h; if (i < steps.length - 1) { out += g_a([[x + w / 2, cy + 1], [x + w / 2, cy + gap]]); cy += gap + 1; } });
+  return { out, h: cy + 4 };
 }
-/* axes d'un graphique */
-const g_axes = (x0, y0, x1, y1, xl, yl) => g_a([[x0, y1], [x0, y0]], "ax") + g_a([[x0, y1], [x1, y1]], "ax") + g_t(x0 - 4, y0 - 6, yl, "b", "start") + g_t(x1, y1 + 15, xl, "b", "end");
 
-const FIGS = [];
-const g_fig = (id, th, after, title, cap, draw) => FIGS.push({ id, th, after, title, cap, draw });
+const FIGS = [], FIGMAP = {};
+const g_fig = (id, title, cap, draw) => { const f = { id, title, cap, draw }; FIGS.push(f); FIGMAP[id] = f; };
 
-/* ---------- MACRO 1 ---------- */
-g_fig("say", "m1", "débat doctrinal", "Say ou Keynes : qui commande ?", "La flèche part de l’offre chez les classiques, de la demande chez Keynes.", () => {
-  let o = g_t(90, 14, "Classiques (Say)", "h") + g_t(270, 14, "Keynes", "h a");
-  const L = g_chain([["Offre", "on produit"], ["Revenus", "distribués"], ["Demande", "= tout est vendu"]], 26, 14, 152);
-  const R = g_chain([["Demande anticipée", "par les entreprises", "a"], ["Production"], ["Emploi", "parfois trop peu", "r"]], 26, 194, 152);
-  return { h: Math.max(L.h, R.h), body: o + L.out + R.out };
+/* ---------- MACRO, chapitre 1 ---------- */
+g_fig("say", "Qui commande : l’offre ou la demande ?", "**À regarder :** la première case. Les classiques partent de ce qu’on produit, Keynes de ce qu’on pense vendre.", () => {
+  const L = g_chain([["On produit", "l’offre d’abord", "a"], ["Revenus distribués"], ["Tout est acheté"], ["Plein emploi", "", "v"]], 4, 32, 160), R = g_chain([["Ventes prévues", "la demande d’abord", "g"], ["On produit autant"], ["On embauche autant"], ["Chômage possible", "", "r"]], 176, 32, 160);
+  return { h: Math.max(L.h, R.h), body: g_t(84, 18, "Classiques (Say)", "h") + g_t(256, 18, "Keynes", "h") + L.out + R.out };
+});
+g_fig("pib3", "Un seul PIB, trois façons de le compter", "**À regarder :** la boucle. Ce qui est produit est distribué en revenus, qui sont dépensés, ce qui fait produire. Les trois calculs donnent le même total.", () => ({
+  h: 238, body: g_box(88, 6, 164, 48, ["Production", "ΣVA + TVA + douane"], "a") + g_box(180, 166, 156, 48, ["Revenus", "W + Π + T + (X − M)"], "g") + g_box(4, 166, 156, 48, ["Dépenses", "C + I + G + (X − M)"], "v") + g_t(170, 116, "PIB", "xl") +
+    g_a([[252, 32], [292, 66], [292, 163]]) + g_a([[180, 192], [164, 192]]) + g_a([[48, 166], [48, 66], [87, 32]]) + g_t(286, 112, "distribue", "s", "end") + g_t(56, 112, "font produire", "s", "start") + g_t(170, 232, "paient", "s")
+}));
+g_fig("reel", "Pourquoi corriger la hausse des prix", "**À regarder :** la partie dorée. Le PIB nominal gonfle de 14,4 %, mais on n’a produit que 4 % de pain en plus.", () => {
+  const y0 = 186, k = 1.32; const b = (x, v, c, y = y0) => g_r(x, (y - v * k).toFixed(1), 74, (v * k).toFixed(1), "col " + c, 6);
+  return { h: 226, body: b(36, 100, "") + b(150, 104, "") + g_r(150, (y0 - 114.4 * k).toFixed(1), 74, (10.4 * k + 5).toFixed(1), "col g", 6) + g_r(150, (y0 - 104 * k).toFixed(1), 74, 20, "col") + g_l(20, y0, 240, y0, "ax") + g_t(73, y0 - 100 * k - 8, "100 €", "b") + g_t(187, y0 - 114.4 * k - 8, "114,40 €", "b") + g_t(73, y0 + 17, "Année 1", "b") + g_t(187, y0 + 17, "Année 2", "b") + g_t(73, y0 + 33, "100 pains à 1 €", "s") + g_t(187, y0 + 33, "104 pains à 1,10 €", "s") +
+    g_t(236, y0 - 106 * k, "+ 10,40 €", "b g", "start") + g_t(236, y0 - 106 * k + 15, "seulement les prix", "s", "start") + g_t(236, y0 - 60 * k, "+ 4 pains", "b a", "start") + g_t(236, y0 - 60 * k + 15, "vraie hausse", "s", "start") };
 });
 
-g_fig("pib3", "m1", "PIB et ses trois approches", "Un seul PIB, trois façons de le compter", "Ce qui est produit est distribué en revenus, puis dépensé : les trois calculs tombent sur le même total.", () => ({
-  h: 232,
-  body: g_box(105, 8, 150, 46, ["Production", "ΣVA + TVA + douane"], "a") + g_box(208, 150, 144, 46, ["Revenus", "W + Π + T + (X − M)"], "g") + g_box(8, 150, 144, 46, ["Dépenses", "C + I + G + (X − M)"], "v") +
-    '<circle class="bx" cx="180" cy="112" r="30"/>' + g_t(180, 117, "PIB", "h") +
-    g_a([[255, 40], [306, 70], [306, 146]]) + g_t(312, 100, "distribuée", "s", "start").replace('x="312"', 'x="300"').replace('text-anchor="start"', 'text-anchor="end"') +
-    g_a([[208, 182], [156, 182]]) + g_t(180, 176, "dépensés", "s") +
-    g_a([[54, 146], [54, 70], [105, 40]]) + g_t(60, 100, "achètent", "s", "start") +
-    g_l(180, 54, 180, 82, "dash") + g_l(206, 128, 236, 150, "dash") + g_l(154, 128, 124, 150, "dash") + g_t(180, 222, "Production = Revenus = Dépenses", "b")
+/* ---------- MACRO, chapitre 2 ---------- */
+g_fig("circuit", "Le circuit : où va l’argent", "**À regarder :** chaque flèche est un flux d’argent. Le travail et les produits circulent en sens inverse.", () => ({
+  h: 352, body: g_box(4, 150, 98, 54, ["Ménages", "revenu Y"], "a") + g_box(238, 150, 98, 54, ["Entreprises", "produisent"], "a") + g_box(114, 6, 112, 46, ["État", "T, F et G"], "g") + g_box(104, 296, 132, 48, ["Marchés", "S finance I"], "v") +
+    g_a([[102, 166], [236, 166]], "b") + g_t(170, 159, "consommation C", "s") + g_a([[238, 190], [104, 190]], "b") + g_t(170, 206, "salaires, profits", "s") +
+    g_a([[24, 150], [24, 22], [112, 22]], "y") + g_t(30, 86, "impôts T", "s", "start") + g_a([[114, 40], [84, 40], [84, 148]], "y") + g_t(90, 122, "transferts F", "s", "start") + g_a([[226, 28], [288, 28], [288, 148]], "y") + g_t(282, 86, "dépenses G", "s", "end") +
+    g_a([[52, 204], [52, 320], [102, 320]], "v") + g_t(58, 278, "épargne S", "s", "start") + g_a([[236, 320], [288, 320], [288, 206]], "v") + g_t(282, 278, "investissement I", "s", "end") + g_t(170, 234, "Reste du monde", "b") + g_t(170, 250, "X fait entrer, M fait sortir", "s")
+}));
+g_fig("soldes", "Trois soldes, une seule addition", "**À regarder :** les deux trous intérieurs s’additionnent. S = 100, I = 120, T = 50, G + TR = 60 : le pays doit emprunter 30 à l’étranger.", () => {
+  const b = (x, v, t, f, c) => g_t(x + 40, 18, t, "b") + g_t(x + 40, 34, f, "s") + g_r(x, 48, 80, v * 3, "zone " + c, 8) + g_t(x + 40, 48 + v * 1.5 + 7, "− " + v, "xl " + c);
+  return { h: 158, body: b(12, 20, "Privé", "S − I", "r") + b(130, 10, "État", "T − G − TR", "r") + b(248, 30, "Extérieur", "X − M", "r") + g_l(4, 48, 336, 48, "ax") + g_t(111, 82, "+", "xl") + g_t(229, 82, "=", "xl") + g_t(170, 152, "Déficit public + épargne insuffisante = déficit extérieur", "s") };
+});
+g_fig("croix45", "L’équilibre, puis le multiplicateur", "**À regarder :** la demande ne monte que de 40, le revenu de 80. Avec `c = 0,5`, `k = 1/(1 − 0,5) = 2`.", () => {
+  const X0 = 40, Y0 = 268, X = (v) => X0 + v, V = (v) => Y0 - v;
+  return { h: 292, body: g_axes(X0, 24, 334, Y0, "Revenu Y", "Demande Z") + g_l(X0, Y0, X(232), V(232), "dash") + g_t(X(212), V(232), "Y = Z", "s", "end") +
+    g_l(X0, V(56), X(268), V(190), "b") + g_t(X(272), V(184), "Z", "b a", "start") + g_l(X0, V(96), X(268), V(230), "y") + g_t(X(272), V(232), "Z′", "b g", "start") +
+    g_l(X(112), V(112), X(112), Y0, "dash") + g_l(X(192), V(192), X(192), Y0, "dash") + g_dot(X(112), V(112), "a") + g_dot(X(192), V(192), "g") + g_a([[X(34), V(76)], [X(34), V(112)]], "y") + g_t(X(39), V(90), "+ 40", "b g", "start") + g_a([[X(114), Y0 - 14], [X(190), Y0 - 14]], "v") + g_t(X(152), Y0 - 21, "+ 80", "b v") + g_t(X(112), Y0 + 16, "Y", "s") + g_t(X(192), Y0 + 16, "Y′", "s") };
+});
+g_fig("tours", "Le multiplicateur, tour par tour", "**À regarder :** chaque barre vaut 80 % de la précédente, car 20 % sont épargnés. Même les petites barres comptent : tout ajouté, 1 000 deviennent 5 000.", () => {
+  let o = ""; [1000, 800, 640, 512, 410, 328].forEach((n, i) => { const h = n * 0.132, x = 6 + i * 50; o += g_r(x, (152 - h).toFixed(1), 40, h.toFixed(1), "col " + (i ? "" : "g"), 6) + g_t(x + 20, (145 - h).toFixed(1), n === 1000 ? "1 000" : String(n), "b") + g_t(x + 20, 168, i ? "tour " + (i + 1) : "choc", "s"); if (i) o += g_t(x - 5, 185, "× 0,8", "s a"); });
+  return { h: 240, body: o + g_t(320, 146, "…", "xl") + g_box(20, 200, 300, 34, ["Au total : 5 × 1 000 = 5 000"], "v") };
+});
+g_fig("fuites", "Où part 1 € de revenu en plus ?", "**À regarder :** la seule flèche verte. Seuls les achats faits ici relancent un tour. Plus les fuites sont grosses, plus k est petit.", () => ({
+  h: 206, body: g_box(108, 4, 124, 34, ["1 € gagné en plus"], "a") + g_a([[130, 38], [44, 82]]) + g_a([[156, 38], [124, 82]]) + g_a([[184, 38], [208, 82]]) + g_a([[210, 38], [292, 82]], "v") +
+    g_box(4, 84, 78, 46, ["Épargne", "fuite"], "r") + g_box(88, 84, 74, 46, ["Impôts", "fuite"], "r") + g_box(168, 84, 82, 46, ["Imports", "fuite"], "r") + g_box(256, 84, 80, 46, ["Achats ici", "reste"], "v") + g_a([[296, 130], [296, 182], [242, 182]], "v") + g_box(90, 164, 150, 36, ["Nouveau revenu"], "a") + g_a([[90, 182], [2, 182], [2, 21], [106, 21]], "dash") + g_t(46, 198, "et ça repart", "s")
 }));
 
-g_fig("circuit", "m2", "Le circuit économique", "Le circuit : où va l’argent", "Chaque flèche est un flux d’argent. Le travail et les biens circulent en sens inverse.", () => ({
-  h: 330,
-  body: g_box(8, 136, 100, 54, ["Ménages", "Y = revenu"], "a") + g_box(252, 136, 100, 54, ["Entreprises", "produisent"], "a") +
-    g_box(118, 8, 124, 40, ["État", "G, T, transferts F"], "g") + g_box(118, 278, 124, 44, ["Marché financier", "l’épargne S finance I"], "v") +
-    /* ménages <-> entreprises */
-    g_a([[108, 150], [252, 150]], "b") + g_t(180, 143, "consommation C", "s") +
-    g_a([[252, 178], [108, 178]], "b") + g_t(180, 192, "salaires, dividendes", "s") +
-    /* État */
-    g_a([[24, 136], [24, 20], [118, 20]], "y") + g_t(30, 66, "impôts T", "s", "start") +
-    g_a([[118, 38], [88, 38], [88, 136]], "y") + g_t(94, 100, "transferts F", "s", "start") +
-    g_a([[242, 28], [316, 28], [316, 136]], "y") + g_t(310, 66, "dépenses G", "s", "end") +
-    /* épargne / investissement */
-    g_a([[58, 190], [58, 300], [118, 300]], "g") + g_t(64, 250, "épargne S", "s", "start") +
-    g_a([[242, 300], [302, 300], [302, 190]], "g") + g_t(296, 250, "investissement I", "s", "end") +
-    g_t(180, 222, "Reste du monde :", "b") + g_t(180, 238, "X entre, M sort", "s")
+/* ---------- MACRO, chapitre 3 ---------- */
+g_fig("sebc", "Qui est dans quoi ?", "**À regarder :** la BCE est dans les deux ensembles. L’Eurosystème, c’est la partie « euro » du SEBC.", () => ({
+  h: 206, body: '<rect class="bx" x="4" y="4" width="332" height="198" rx="18"/>' + g_t(170, 25, "SEBC : BCE + 27 banques centrales de l’UE", "b") + '<rect class="bx a" x="16" y="40" width="196" height="150" rx="16"/>' + g_t(114, 62, "Eurosystème", "h a") + g_box(64, 74, 100, 36, ["BCE"], "") + g_box(36, 122, 156, 52, ["21 pays de l’euro", "leurs banques centrales"]) + g_box(222, 88, 104, 74, ["6 pays", "sans l’euro", "(Suède…)"])
+}));
+g_fig("couloir", "Le couloir des taux de la BCE", "**À regarder :** le taux du marché est coincé. Aucune banque n’emprunte plus cher que le plafond ni ne prête pour moins que le plancher. Taux en vigueur depuis le 16 septembre 2026.", () => ({
+  h: 206, body: g_r(4, 44, 332, 120, "zone") + g_l(4, 44, 336, 44, "r") + g_t(8, 35, "Facilité de prêt : plafond", "b r", "start") + g_t(334, 35, "2,90 %", "b r", "end") + g_l(4, 119, 336, 119, "dash") + g_t(8, 111, "Refinancement", "b a", "start") + g_t(334, 111, "2,65 %", "b a", "end") + g_l(4, 164, 336, 164, "v") + g_t(8, 183, "Facilité de dépôt : plancher", "b v", "start") + g_t(334, 183, "2,50 %", "b v", "end") +
+    g_p("M8 146 C40 128 66 158 100 145 S160 130 196 148 S262 154 332 136", "b") + g_t(170, 78, "Les banques se prêtent entre elles", "s") + g_t(170, 94, "à un taux qui reste dans ce couloir", "s")
+}));
+const g_monnaie = (dx) => g_axes(40, 28, 330, 226, "Monnaie M/P", "Taux i") + g_p("M58 " + 44 + " L196 190 L322 190", "b" + (dx ? " dash" : "")) + g_t(300, 208, "trappe", "s r");
+g_fig("monnaie", "La banque centrale ajoute de la monnaie", "**À regarder :** la droite dorée glisse à droite et coupe la demande plus bas : le taux passe de `i₁` à `i₂`. Dans la partie plate (la trappe), il ne descendrait plus.", () => ({
+  h: 252, body: g_monnaie(0) + g_t(262, 182, "demande L(Y, i)", "b a") + g_l(106, 40, 106, 226, "y") + g_l(160, 40, 160, 226, "y dash") + g_a([[110, 56], [156, 56]], "y") + g_t(133, 48, "+ M", "b g") + g_dot(106, 94.800) + g_dot(160, 152, "g") + g_l(40, 94.800, 106, 94.800, "dash fin") + g_l(40, 152, 160, 152, "dash fin") + g_t(34, 99, "i₁", "b", "end") + g_t(34, 156, "i₂", "b", "end") + g_t(106, 243, "Offre", "b g")
+}));
+g_fig("monnaie2", "Le revenu monte : il faut plus de monnaie pour payer", "**À regarder :** cette fois c’est la demande (bleue) qui part à droite. L’offre ne bouge pas, donc le taux monte.", () => ({
+  h: 252, body: g_monnaie(1) + g_p("M104 44 L242 190", "b") + g_l(124, 40, 124, 226, "y") + g_a([[74, 72], [122, 72]].map((p) => [p[0] + 14, p[1] + 34]), "b") + g_dot(124, 113.800) + g_dot(124, 65.200, "a") + g_l(40, 113.800, 124, 113.800, "dash fin") + g_l(40, 65.200, 124, 65.200, "dash fin") + g_t(34, 118, "i₁", "b", "end") + g_t(34, 70, "i₂", "b", "end") + g_t(212, 128, "demande après", "b a", "start") + g_t(212, 144, "la hausse de Y", "s", "start") + g_t(124, 243, "Offre fixe", "b g")
+}));
+g_fig("bascule", "Prix et taux d’une obligation : une balançoire", "**À regarder :** l’obligation verse toujours 3 € par an. Si on la vend moins cher, ces 3 € rapportent plus en proportion : le taux monte. Exemple simplifié.", () => ({
+  h: 196, body: g_l(62, 142, 278, 72, "b") + '<path class="col" d="M170 108 L190 158 L150 158 z"/>' + g_l(120, 158, 220, 158, "ax") + g_box(4, 92, 116, 48, ["Prix ↓", "100 € → 90 €"], "r") + g_box(220, 22, 116, 48, ["Taux ↑", "3 % → 3,33 %"], "g") + g_t(76, 184, "3 sur 100 = 3 %", "s") + g_t(264, 184, "3 sur 90 = 3,33 %", "s")
 }));
 
-g_fig("soldes", "m2", "emplois-ressources", "Déficits jumeaux, en chaîne", "Exemple : l’État est en déficit et l’épargne privée ne couvre pas l’investissement.", () => {
-  const c = g_chain([["Déficit public", "T − G − TR < 0", "r"], ["Épargne privée trop faible", "S − I < 0 (ou nul)", "r"], ["Il faut emprunter à l’étranger"], ["Déficit commercial", "X − M < 0", "r"]]);
-  return { h: c.h, body: c.out };
+/* ---------- MACRO, chapitre 4 ---------- */
+g_fig("is", "IS : glisser ou se déplacer", "**À regarder :** le taux change, on glisse sur la même courbe (A vers B). Une dépense change (G, I₀, C₀), toute la courbe se déplace.", () => ({
+  h: 276, body: g_axes(40, 26, 330, 236, "Revenu Y", "Taux i") + g_l(60, 58, 238, 214, "b") + g_t(246, 220, "IS", "h a", "start") + g_l(134, 58, 312, 214, "b dash") + g_t(306, 196, "IS′", "h a", "start") + g_dot(100, 93, "a") + g_dot(172, 156, "a") + g_t(86, 108, "A", "b", "end") + g_t(162, 174, "B", "b", "end") + g_a([[100, 108], [156, 158]].map((p) => [p[0] - 8, p[1] + 8]), "") + g_t(58, 156, "i baisse :", "s", "start") + g_t(58, 171, "on glisse", "s", "start") + g_a([[148, 126], [206, 126]], "y") + g_t(222, 96, "G, I₀ ou C₀ ↑ :", "b g", "start") + g_t(222, 111, "IS se déplace", "s", "start") + g_t(170, 270, "Taux plus bas : I augmente, donc Y augmente", "s")
+}));
+const LMx = (y) => 40 + (y / 3250) * 288, LMy = (i) => 236 - (i / 10.5) * 206;
+g_fig("lm", "LM et ses trois zones (chiffres du TD 1)", "**À regarder :** à 3 %, LM est plate (trappe). De 3 % à 8 %, elle monte. À 8 %, plus personne ne spécule : elle devient verticale à Y = 2 400.", () => ({
+  h: 278, body: g_r(LMx(800), 30, LMx(1400) - LMx(800), 206, "zone r") + g_r(LMx(2400) - 1, 30, 328 - LMx(2400), 206, "zone g") + g_axes(40, 26, 330, 236, "Revenu Y", "Taux i", 34) + g_p("M" + LMx(800) + " " + LMy(3) + "L" + LMx(1400) + " " + LMy(3) + "L" + LMx(2400) + " " + LMy(8) + "L" + LMx(2400) + " 34", "y") + g_l(40, LMy(3), LMx(800), LMy(3), "dash fin") + g_l(40, LMy(8), LMx(2400), LMy(8), "dash fin") + g_t(35, LMy(3) + 4, "3 %", "s", "end") + g_t(35, LMy(8) + 4, "8 %", "s", "end") + g_t(LMx(1100), LMy(3) + 18, "trappe", "b r") + g_t(LMx(1100), LMy(3) + 32, "la monnaie", "s") + g_t(LMx(1100), LMy(3) + 45, "dort", "s") + g_t(LMx(1500), LMy(6.600), "zone normale", "b g") + g_t(LMx(2830), LMy(4.500), "zone", "b g") + g_t(LMx(2830), LMy(4.500) + 15, "classique", "b g") +
+    [800, 1400, 2400].map((v) => g_t(LMx(v), 252, v.toLocaleString("fr-FR"), "s")).join("") + g_t(LMx(2400) - 14, 46, "LM", "h g", "end")
+}));
+const EQx = (y) => 40 + (y / 3700) * 290, EQy = (i) => 232 - (i / 14.5) * 200;
+g_fig("eqislm", "L’équilibre du TD 1", "**À regarder :** le croisement. C’est le seul point où les deux marchés sont équilibrés en même temps : Y = 2 000 et i = 6 %.", () => ({
+  h: 268, body: g_axes(40, 24, 332, 232, "Revenu Y", "Taux i") + g_l(EQx(0), EQy(14), EQx(3500), EQy(0), "b") + g_p("M" + EQx(800) + " " + EQy(3) + "L" + EQx(1400) + " " + EQy(3) + "L" + EQx(2400) + " " + EQy(8) + "L" + EQx(2400) + " 36", "y") + g_l(EQx(2000), EQy(6), EQx(2000), 232, "dash fin") + g_l(40, EQy(6), EQx(2000), EQy(6), "dash fin") + g_dot(EQx(2000), EQy(6), "", 7) + g_t(EQx(2000), 249, "2 000", "b") + g_t(35, EQy(6) + 4, "6 %", "b", "end") + g_t(EQx(3280), EQy(2.2), "IS", "h a") + g_t(EQx(2400) + 8, 48, "LM", "h g", "start") + g_t(EQx(2200), EQy(5.6), "équilibre", "b", "start")
+}));
+g_fig("politiques", "Budget ou monnaie : quelle courbe bouge ?", "**À regarder :** le revenu monte dans les deux cas. La différence est sur le taux : il monte avec le budget, il baisse avec la monnaie.", () => {
+  const cadre = (d, t) => g_t(d + 82, 16, t, "h") + g_a([[d + 20, 182], [d + 20, 34]], "ax") + g_a([[d + 20, 182], [d + 160, 182]], "ax") + g_t(d + 12, 42, "i", "b", "end") + g_t(d + 160, 197, "Y", "b", "end");
+  const bud = g_l(34, 70, 116, 168, "b dash") + g_l(66, 52, 154, 158, "b") + g_l(34, 166, 150, 60, "y") + g_dot(79, 124.500, "", 4.500) + g_dot(103, 102.500, "a") + g_t(154, 174, "IS′", "b a", "end") + g_t(152, 56, "LM", "b g", "end"), mon = g_l(210, 60, 322, 164, "b") + g_l(206, 152, 296, 54, "y dash") + g_l(238, 166, 330, 66, "y") + g_dot(249, 105, "", 4.500) + g_dot(270, 131, "g") + g_t(326, 160, "IS", "b a", "start") + g_t(334, 62, "LM′", "b g", "end");
+  return { h: 258, body: cadre(0, "Plus de G") + bud + cadre(176, "Plus de M⁰") + mon + g_box(12, 208, 148, 44, ["Y ↑ et i ↑", "éviction de I"], "a") + g_box(188, 208, 148, 44, ["Y ↑ et i ↓", "I est encouragé"], "g") };
 });
-
-g_fig("croix45", "m2", "équilibre sur le marché des biens", "La croix à 45° et le multiplicateur", "Exemple avec c = 0,5 : la demande monte de ΔA, le revenu monte de deux fois plus (k = 2).", () => {
-  const X0 = 56, Y0 = 280, X = (v) => X0 + v, Yp = (v) => Y0 - v;
-  return { h: 320,
-    body: g_axes(X0, 18, 330, Y0, "Revenu Y", "Demande Z") +
-      g_l(X(0), Yp(0), X(248), Yp(248), "dash") + g_t(X(244), Yp(250), "Y = Z (45°)", "s", "end") +
-      g_l(X(0), Yp(60), X(250), Yp(185), "b") + g_t(X(254), Yp(183), "Z", "b a", "start") +
-      g_l(X(0), Yp(100), X(250), Yp(225), "y") + g_t(X(254), Yp(225), "Z’", "b g", "start") +
-      g_l(X(120), Yp(120), X(120), Y0, "dash") + g_l(X(200), Yp(200), X(200), Y0, "dash") + g_dot(X(120), Yp(120)) + g_dot(X(200), Yp(200)) +
-      g_a([[X(60), Yp(90)], [X(60), Yp(130)]], "y") + g_t(X(54), Yp(92), "ΔA = 40", "b g", "end") +
-      g_a([[X(120), Y0 - 8], [X(200), Y0 - 8]], "g") + g_t(X(160), Y0 - 14, "ΔY = 80", "b v") +
-      g_t(X(120), Y0 + 15, "Y*", "s") + g_t(X(200), Y0 + 15, "Y*’", "s") };
-});
-
-g_fig("tours", "m2", "multiplicateur d’investissement", "Le multiplicateur, tour par tour", "c = 0,8 : chaque tour vaut 80 % du précédent. Le reste (épargne) sort du circuit.", () => {
-  const v = [1000, 800, 640, 512, 410]; let o = "";
-  v.forEach((n, i) => {
-    const h = n * 0.13, x = 14 + i * 60;
-    o += '<rect class="col ' + (i ? "" : "g") + '" x="' + x + '" y="' + (160 - h) + '" width="46" height="' + h + '" rx="6"/>' + g_t(x + 23, 152 - h, String(n), "b") + g_t(x + 23, 176, i ? "tour " + (i + 1) : "ΔI", "s");
-    if (i) o += g_t(x - 7, 192, "× 0,8", "s a");
-  });
-  o += g_t(332, 140, "…", "h");
-  return { h: 232, body: o + g_box(30, 202, 300, 28, ["Somme de tous les tours : 5 000 = 5 × 1 000"], "v") };
-});
-
-g_fig("fuites", "m2", "Économie ouverte", "Où part 1 € de revenu en plus ?", "Seule la part qui revient en demande nationale relance un nouveau tour. Plus les fuites sont grosses, plus k est petit.", () => ({
-  h: 214,
-  body: g_box(120, 8, 120, 34, ["+ 1 € de revenu"], "a") +
-    g_a([[150, 42], [62, 90]]) + g_a([[170, 42], [150, 90]]) + g_a([[190, 42], [232, 90]]) + g_a([[212, 42], [312, 90]]) +
-    g_box(12, 92, 76, 44, ["Épargne", "fuite"], "r") + g_box(96, 92, 76, 44, ["Impôts", "fuite"], "r") + g_box(180, 92, 80, 44, ["Imports", "fuite"], "r") + g_box(268, 92, 84, 44, ["Achats ici", "reste"], "v") +
-    g_a([[310, 136], [310, 184], [216, 184]], "g") + g_box(64, 166, 150, 36, ["nouveau revenu"], "v") +
-    g_a([[64, 184], [4, 184], [4, 25], [120, 25]], "dash")
+const EVx = (y) => 40 + ((y - 1500) / 1400) * 286, EVy = (i) => 232 - ((i - 3) / 6.2) * 196;
+g_fig("eviction", "L’effet d’éviction, mesuré", "**À regarder :** sans hausse du taux, G + 100 donnerait `5 × 100 = 500` de revenu en plus. Comme le taux passe de 6 % à 7,11 %, on ne gagne que 222. (Données du TD 1.)", () => ({
+  h: 276, body: g_axes(40, 24, 330, 232, "Revenu Y", "Taux i") + g_l(EVx(1500), EVy(8), EVx(2700), EVy(3.2), "b dash") + g_l(EVx(1780), EVy(8.88), EVx(2860), EVy(4.56), "b") + g_l(EVx(1500), EVy(3.5), EVx(2560), EVy(8.8), "y") + g_t(EVx(1500) + 12, EVy(8) - 4, "IS", "h a", "start") + g_t(EVx(2860), EVy(4.56) - 14, "IS′", "h a", "end") + g_t(EVx(2560) + 6, EVy(8.8) + 6, "LM", "h g", "start") +
+    g_l(EVx(2000), EVy(6), EVx(2500), EVy(6), "dash") + g_dot(EVx(2000), EVy(6)) + g_dot(EVx(2222), EVy(7.11), "a") + g_dot(EVx(2500), EVy(6), "r") + g_l(EVx(2000), EVy(6), EVx(2000), 232, "dash fin") + g_l(EVx(2222), EVy(7.11), EVx(2222), 232, "dash fin") + g_l(EVx(2500), EVy(6), EVx(2500), 232, "dash fin") + g_t(EVx(2000) - 5, 248, "2 000", "s") + g_t(EVx(2222), 248, "2 222", "b a") + g_t(EVx(2500), 248, "2 500", "s r") + g_t(35, EVy(6) + 4, "6 %", "s", "end") + g_t(35, EVy(7.11) + 4, "7,1", "s", "end") + g_t(EVx(2500) + 9, EVy(6) + 4, "sans éviction", "s r", "start")
 }));
 
-g_fig("sebc", "m3", "BCE, SEBC", "Qui est dans quoi ?", "La BCE est dans les deux ensembles. L’Eurosystème est la partie « euro » du SEBC.", () => ({
-  h: 196,
-  body: '<rect class="bx" x="8" y="6" width="344" height="184" rx="16"/>' + g_t(180, 26, "SEBC : BCE + les 27 banques centrales de l’UE", "b") +
-    '<rect class="bx a" x="22" y="40" width="196" height="138" rx="14"/>' + g_t(120, 60, "Eurosystème", "h a") + g_box(70, 72, 100, 34, ["BCE"], "a") + g_box(40, 116, 160, 46, ["BCN zone euro", "21 pays"]) +
-    g_box(232, 92, 106, 70, ["6 BCN", "hors zone euro", "(Suède…)"])
+/* ---------- INTRO, séance 1 ---------- */
+g_fig("cycle", "Le cycle et ses étapes", "**À regarder :** au-dessus de la tendance, l’économie s’emballe (haute conjoncture). En dessous, elle tourne au ralenti (basse conjoncture).", () => ({
+  h: 278, body: g_r(152, 32, 110, 204, "zone") + g_axes(26, 28, 336, 236, "Temps", "Production", 34) + g_l(32, 178, 332, 78, "dash") + g_t(330, 70, "tendance", "s", "end") + g_p("M32 138 C58 150 76 208 112 208 C136 208 138 166 152 138 C168 106 176 52 206 52 C234 52 244 88 262 101 C286 118 304 148 330 140", "b") + g_dot(112, 208, "r") + g_dot(206, 52, "g") + g_t(112, 227, "creux", "b r") + g_t(206, 43, "pic", "b g") + g_t(32, 206, "récession", "s", "start") + g_t(142, 198, "reprise", "s", "start") + g_t(172, 116, "essor", "s", "start") + g_t(174, 74, "surchauffe", "s", "end") + g_t(242, 70, "crise", "s", "start") + g_t(296, 166, "repli", "s") + g_t(212, 252, "haute conjoncture", "b a") + g_t(80, 252, "basse conjoncture", "b") 
+}));
+g_fig("cycles4", "Quatre cycles, quatre durées", "**À regarder :** l’ordre. Ki, Ju, Ku, Ko : du plus court au plus long. La partie claire va de la durée minimale à la durée maximale.", () => {
+  let o = ""; [["Kitchin", 3, 5, "stocks, prix"], ["Juglar", 7, 11, "affaires"], ["Kuznets", 15, 25, "taux de croissance"], ["Kondratiev", 45, 70, "innovations"]].forEach((c, i) => { const y = 6 + i * 50, k = 2.95; o += g_t(2, y + 15, c[0], "b", "start") + g_t(2, y + 31, c[3], "s", "start") + g_r(116, y + 3, c[2] * k, 24, "zone g", 7) + g_r(116, y + 3, c[1] * k, 24, "col g", 7) + (c[2] > 40 ? g_t(116 + 45 * k / 2, y + 20, "45 à 70 ans", "b noir") : g_t(124 + c[2] * k, y + 20, c[1] + " à " + c[2] + " ans", "b", "start")); });
+  return { h: 204, body: o };
+});
+g_fig("kondra", "Trois vagues d’innovations, et peut-être une quatrième", "**À regarder :** chaque grappe d’innovations lance une vague plus haute que la précédente (idée de Schumpeter). Le cours laisse la 4ᵉ ouverte : nouveau cycle, ou fin des cycles ?".replace("4ᵉ", "4e"), () => {
+  const X = (a) => 12 + (a - 1780) * 1.38, yr = [1780, 1842, 1897, 1942, 2008];
+  return { h: 252, body: yr.map((a) => g_l(X(a), 26, X(a), 172, "dash fin")).join("") + g_l(8, 172, 334, 172, "ax") + g_p("M" + X(1780) + " 166 C" + X(1798) + " 134 " + X(1806) + " 116 " + X(1820) + " 116 S" + X(1836) + " 136 " + X(1842) + " 136 S" + X(1858) + " 88 " + X(1870) + " 88 S" + X(1890) + " 108 " + X(1897) + " 108 S" + X(1920) + " 56 " + X(1929) + " 56 S" + X(1938) + " 122 " + X(1942) + " 122", "b") + g_p("M" + X(1942) + " 122 C" + X(1952) + " 122 " + X(1980) + " 78 " + X(2006) + " 34", "b dash") +
+    g_t(X(1820), 106, "v. 1820", "s") + g_t(X(1870), 78, "v. 1870", "s") + g_t(X(1929) - 4, 46, "1929", "s") + yr.map((a, i) => g_t(X(a), 189, a, "b", i === 0 ? "start" : i === 4 ? "end" : "middle")).join("") + [[1811, ["vapeur,", "charbon,", "textile"], "1"], [1869.5, ["chemin", "de fer"], "2"], [1919.5, ["électricité,", "auto,", "chimie"], "3"], [1976, ["informatique,", "télécoms"], "4 ?"]].map((v) => v[1].map((l, i) => g_t(X(v[0]), 208 + i * 14, l, "s")).join("") + g_t(X(v[0]), 20, v[2], "h g")).join("") };
+});
+
+/* ---------- INTRO, séance 2 ---------- */
+g_fig("hyper", "La spirale de l’hyperinflation", "**À regarder :** la boucle rouge. Plus la monnaie perd sa valeur, plus il en faut pour acheter la même chose. En Allemagne, les prix ont doublé toutes les 48 heures.", () => ({
+  h: 244, body: g_box(4, 6, 156, 48, ["Trop peu à vendre", "demande > offre"]) + g_box(180, 6, 156, 48, ["Trop de billets", "plus de lien avec l’or"]) + g_a([[82, 54], [140, 86]]) + g_a([[258, 54], [200, 86]]) + g_box(96, 88, 148, 38, ["Les prix montent"], "r") + g_a([[170, 126], [170, 150]], "r") + g_box(76, 152, 188, 38, ["Le mark ne vaut plus rien"], "r") + g_a([[76, 171], [36, 171], [36, 107], [94, 107]], "r") + '<text transform="rotate(-90 26 140)" x="26" y="140" class="s r" text-anchor="middle">en boucle</text>' + g_a([[170, 190], [170, 210]]) + g_t(170, 230, "Classes moyennes ruinées, État dirigiste", "b")
+}));
+g_fig("intens", "Produire deux fois plus : deux chemins", "**À regarder :** le nombre de carrés. À gauche il a fallu doubler les ouvriers et les machines ; à droite les mêmes produisent deux fois plus.", () => {
+  const f = (x, y, n, c) => Array.from({ length: n }, (_, i) => g_r(x + (i % 3) * 26, y + Math.floor(i / 3) * 26, 21, 21, "bx " + c, 5)).join("");
+  return { h: 222, body: g_t(170, 16, "Au départ : 3 facteurs, production de 3", "b") + f(132, 26, 3, "") + g_a([[126, 44], [84, 72]]) + g_a([[214, 44], [256, 72]]) + g_t(82, 92, "Extensive", "h a") + f(44, 104, 6, "a") + g_t(82, 178, "plus de L, plus de K", "s") + g_t(258, 92, "Intensive", "h g") + f(220, 104, 3, "g") + g_t(258, 148, "mêmes facteurs,", "s") + g_t(258, 163, "chacun produit × 2", "s") + g_t(258, 178, "plus de A", "s") + g_t(82, 206, "production : 6", "b") + g_t(258, 206, "production : 6", "b") };
+});
+g_fig("taylor", "Taylor : couper le travail deux fois", "**À regarder :** la ligne de séparation du milieu. Au-dessus, ceux qui pensent ; en dessous, ceux qui exécutent chacun un seul geste.", () => ({
+  h: 206, body: g_box(70, 6, 200, 46, ["Ingénieurs", "conçoivent le travail"], "g") + g_a([[170, 52], [170, 94]]) + g_t(178, 78, "division verticale", "b g", "start") + [["visser", 4], ["souder", 89], ["peindre", 174], ["contrôler", 259]].map((o) => g_box(o[1], 96, 77, 52, ["Ouvrier", o[0]], "a")).join("") + g_l(8, 166, 332, 166, "b") + g_l(8, 160, 8, 172, "b") + g_l(332, 160, 332, 172, "b") + g_t(170, 188, "division horizontale : un geste par ouvrier", "b a")
 }));
 
-g_fig("couloir", "m3", "offre de monnaie centrale", "Le couloir des taux", "Une banque ne paie pas plus que la facilité de prêt et n’accepte pas moins que la facilité de dépôt.", () => ({
-  h: 222,
-  body: '<rect class="zone" x="20" y="48" width="320" height="124"/>' +
-    g_l(20, 48, 340, 48, "r") + g_t(24, 40, "Facilité de prêt : PLAFOND", "b r", "start") +
-    g_l(20, 110, 340, 110, "dash") + g_t(336, 102, "taux de refinancement", "b a", "end") +
-    g_l(20, 172, 340, 172, "g") + g_t(24, 192, "Facilité de dépôt : PLANCHER", "b v", "start") +
-    g_p("M22 146 C60 118 92 160 130 138 S200 116 232 142 S300 156 338 130", "b") + g_t(24, 164, "taux au jour le jour (€STER)", "s", "start") +
-    g_t(180, 214, "Le taux du marché reste coincé entre les deux", "s")
+/* ---------- INTRO, séance 3 ---------- */
+g_fig("bulle", "Une bulle spéculative", "**À regarder :** l’écart entre les deux courbes. On achète parce que le prix monte, plus parce que l’entreprise gagne de l’argent. Le jour où chacun veut vendre, le prix retombe d’un coup.", () => ({
+  h: 246, body: g_axes(30, 28, 334, 214, "Temps", "Valeur") + '<path class="zone g" d="M80 172 C150 152 196 108 226 48 L226 150 C180 156 120 164 80 172 z"/>' + g_p("M40 180 C120 168 190 154 318 134", "b") + g_p("M40 184 C130 170 196 116 226 48 C232 76 236 156 246 176 C262 192 290 176 318 178", "y") + g_dot(226, 48, "r") + g_t(222, 40, "24 octobre 1929", "b r", "end") + g_t(320, 126, "profits réels", "b a", "end") + g_t(150, 92, "cours des", "b g", "end") + g_t(150, 107, "actions", "b g", "end") + g_t(200, 134, "bulle", "h g") + g_t(300, 196, "krach", "b r")
+}));
+g_fig("subprimes", "Subprimes : le piège qui se referme", "**À regarder :** la boucle rouge. Les saisies font baisser les prix, donc la maison ne vaut plus le prêt, donc encore plus de ménages arrêtent de payer.", () => {
+  const c = g_chain([["Prêts à des ménages fragiles", "taux bas les premières années", "a"], ["Tout le monde achète", "bulle immobilière", ""], ["Le taux devient variable", "la FED passe de 1 % à 5 %", "g"], ["Défauts de paiement en masse", "", "r"], ["Les banques vendent les maisons", "", "r"], ["Les prix s’effondrent", "", "r"]], 4, 4, 278);
+  return { h: c.h, body: c.out + g_a([[282, c.h - 20], [318, c.h - 20], [318, c.h - 120], [284, c.h - 120]], "r") + '<text transform="rotate(-90 332 ' + (c.h - 70) + ')" x="332" y="' + (c.h - 70) + '" class="s r" text-anchor="middle">en boucle</text>' };
+});
+g_fig("c1973", "1973 : inflation et chômage en même temps", "**À regarder :** une seule cause, deux dégâts. Relancer la demande aggrave les prix, freiner la demande aggrave le chômage : les anciens remèdes ne marchent plus.", () => ({
+  h: 216, body: g_box(74, 4, 192, 46, ["Choc pétrolier", "baril : 3 $ en 1973, 15 $ en 1974"], "g") + g_a([[170, 50], [170, 70]]) + g_box(74, 72, 192, 34, ["Produire coûte plus cher"]) + g_a([[118, 106], [80, 132]]) + g_a([[222, 106], [260, 132]]) + g_box(4, 134, 156, 46, ["Les prix montent", "inflation"], "r") + g_box(180, 134, 156, 46, ["Les profits baissent", "chômage"], "r") + g_t(170, 206, "Les deux à la fois : la stagflation", "h")
 }));
 
-g_fig("monnaie", "m3", "équilibre du marché monétaire", "Le marché de la monnaie", "Plus de monnaie fait baisser le taux, jusqu’au palier : dans la trappe, i ne descend plus.", () => ({
-  h: 262,
-  body: g_axes(46, 20, 342, 226, "Quantité de monnaie M", "Taux i") +
-    g_p("M62 34 C84 130 134 178 214 196 L336 198", "b") + g_t(300, 188, "Md/P = L(Y, i)", "b a") +
-    g_l(108, 30, 108, 226, "y") + g_t(108, 242, "Ms", "b g") + g_l(178, 30, 178, 226, "y dash") + g_t(178, 242, "Ms’", "b g") +
-    g_dot(108, 136) + g_dot(178, 185) + g_l(46, 136, 108, 136, "dash") + g_l(46, 185, 178, 185, "dash") + g_t(40, 140, "i₁", "b", "end") + g_t(40, 189, "i₂", "b", "end") +
-    g_a([[112, 56], [172, 56]], "y") + g_t(142, 48, "BC ↑", "b g") +
-    g_t(270, 216, "trappe à liquidités", "b r")
+/* ---------- INTRO, séance 4 ---------- */
+g_fig("financement", "D’où vient l’argent d’une entreprise", "**À regarder :** les couleurs. En vert, les fonds propres : rien à rembourser. En doré, l’endettement : il faut rembourser.", () => ({
+  h: 268, body: g_box(110, 4, 120, 32, ["Financement"], "a") + g_a([[130, 36], [44, 62]]) + g_a([[200, 36], [226, 62]]) + g_box(4, 64, 82, 44, ["Interne", "l’entreprise"]) + g_box(130, 64, 206, 44, ["Externe", "l’argent des autres"]) + g_a([[190, 108], [150, 134]]) + g_a([[276, 108], [296, 134]]) + g_box(96, 136, 150, 44, ["Direct", "marchés financiers"]) + g_box(256, 136, 80, 44, ["Indirect", "banques"]) + g_a([[44, 108], [44, 206]], "v") + g_a([[122, 180], [122, 206]], "v") + g_a([[192, 180], [204, 206]], "y") + g_a([[296, 180], [296, 206]], "y") + g_box(2, 208, 84, 34, ["Bénéfices"], "v") + g_box(92, 208, 62, 34, ["Actions"], "v") + g_box(160, 208, 90, 34, ["Obligations"], "g") + g_box(256, 208, 80, 34, ["Crédits"], "g") + g_t(78, 262, "fonds propres", "b v") + g_t(248, 262, "endettement", "b g")
+}));
+g_fig("finance", "Deux routes pour l’argent", "**À regarder :** qui est au milieu. Par la route directe, l’entreprise se finance sur le marché. Par la route indirecte, une banque s’intercale.", () => ({
+  h: 206, body: g_box(2, 78, 92, 50, ["Épargnants", "ont trop"], "v") + g_box(246, 78, 92, 50, ["Emprunteurs", "ont besoin"], "a") + g_a([[48, 78], [48, 27], [104, 27]], "b") + g_box(106, 6, 128, 42, ["Marché", "actions, obligations"], "a") + g_a([[234, 27], [292, 27], [292, 76]], "b") + g_t(170, 68, "directe : USA, Royaume-Uni", "b a") + g_a([[48, 128], [48, 179], [104, 179]], "y") + g_box(106, 158, 128, 42, ["Banque", "dépôts, puis crédits"], "g") + g_a([[234, 179], [292, 179], [292, 130]], "y") + g_t(170, 148, "indirecte : France, Japon", "b g") + g_t(170, 107, "(années 1970-1980)", "s")
 }));
 
-g_fig("krach", "m3", "taux longs et krach", "Krach obligataire : la chaîne", "Le prix d’une obligation et son taux évoluent toujours en sens inverse.", () => {
-  const c = g_chain([["Doute sur le budget de l’État"], ["Vente massive d’obligations"], ["Prix des obligations ↓", "", "r"], ["Taux longs ↑", "OAT 10 ans > 5 %", "r"], ["L’État et les crédits coûtent plus cher"], ["Les banques qui en détiennent perdent", "boucle infernale", "r"]]);
-  return { h: c.h, body: c.out };
-});
-
-g_fig("is", "m4", "Construire IS", "IS : pourquoi elle descend", "Un taux plus haut freine l’investissement, donc la demande, donc le revenu.", () => ({
-  h: 288,
-  body: g_box(8, 6, 70, 32, ["i ↑"], "r") + g_a([[78, 22], [100, 22]]) + g_box(100, 6, 70, 32, ["I ↓"]) + g_a([[170, 22], [192, 22]]) + g_box(192, 6, 70, 32, ["Z ↓"]) + g_a([[262, 22], [284, 22]]) + g_box(284, 6, 68, 32, ["Y ↓"], "r") +
-    g_axes(46, 66, 342, 254, "Revenu Y", "Taux i") +
-    g_l(72, 84, 280, 236, "b") + g_t(288, 240, "IS", "h a", "start") +
-    g_l(124, 84, 332, 236, "b dash") + g_t(340, 243, "IS’", "b a") +
-    g_a([[190, 170], [236, 170]], "y") + g_t(246, 158, "G, I₀, C₀ ↑", "b g", "start") +
-    g_t(180, 284, "i change : on glisse SUR la courbe", "s")
+/* ---------- INTRO, séance 5 ---------- */
+g_fig("carre", "Le carré magique de Kaldor", "**À regarder :** la surface pleine. Plus elle remplit le carré, mieux va l’économie. Tirer sur un coin en fait souvent rentrer un autre. (Exemple inventé.)", () => ({
+  h: 286, body: '<polygon class="ln v dash" points="170,40 280,146 170,252 60,146"/><polygon class="zone" points="170,86 224,146 170,214 122,146"/><polygon class="ln b" points="170,86 224,146 170,214 122,146"/>' + g_a([[170, 146], [170, 32]], "ax") + g_a([[170, 146], [170, 260]], "ax") + g_a([[170, 146], [288, 146]], "ax") + g_a([[170, 146], [52, 146]], "ax") + g_t(170, 12, "Croissance", "b") + g_t(170, 26, "taux de croissance", "s") + g_t(170, 274, "Stabilité des prix : taux d’inflation", "b") + g_t(2, 106, "Plein emploi", "b", "start") + g_t(2, 121, "taux de", "s", "start") + g_t(2, 135, "chômage", "s", "start") + g_t(338, 106, "Équilibre", "b", "end") + g_t(338, 121, "extérieur", "b", "end") + g_t(338, 135, "solde/PIB", "s", "end") + g_t(262, 86, "idéal", "s v", "start") + g_t(150, 166, "réel", "b a")
+}));
+g_fig("stopgo", "Stop & Go : freiner, puis relancer", "**À regarder :** la politique va toujours à contre-courant. On freine quand l’économie s’emballe, on relance quand elle cale : la vague s’aplatit.", () => ({
+  h: 226, body: g_axes(16, 24, 336, 196, "Temps", "Activité") + g_l(20, 112, 330, 112, "dash fin") + g_p("M20 112 C54 26 94 26 128 112 S202 198 236 112 S304 30 330 62", "ax dash") + g_p("M20 112 C54 74 94 74 128 112 S202 150 236 112 S304 76 330 90", "b") + g_a([[74, 48], [74, 78]], "r") + g_t(96, 40, "STOP : rigueur", "b r", "start") + g_a([[182, 176], [182, 146]], "v") + g_t(160, 182, "GO : relance", "b v", "end") + g_t(268, 38, "sans État", "s") + g_t(288, 130, "avec", "b a")
 }));
 
-g_fig("lm", "m4", "Construire LM", "LM : pourquoi elle monte", "Plus de revenu demande plus de monnaie ; à offre fixe, le taux doit monter.", () => ({
-  h: 288,
-  body: g_box(8, 6, 70, 32, ["Y ↑"], "a") + g_a([[78, 22], [100, 22]]) + g_box(100, 6, 70, 32, ["Mt ↑"]) + g_a([[170, 22], [192, 22]]) + g_box(192, 6, 70, 32, ["Ms ↓"]) + g_a([[262, 22], [284, 22]]) + g_box(284, 6, 68, 32, ["i ↑"], "a") +
-    g_t(135, 52, "transaction", "s") + g_t(227, 52, "spéculation", "s") +
-    g_axes(46, 70, 342, 254, "Revenu Y", "Taux i") +
-    g_l(70, 238, 268, 90, "y") + g_t(272, 88, "LM", "h g", "start") +
-    g_l(132, 238, 330, 90, "y dash") + g_t(334, 108, "LM’", "b g") +
-    g_a([[178, 180], [226, 180]], "g") + g_t(234, 196, "M⁰ ↑", "b v", "start") +
-    g_t(180, 284, "Offre de monnaie M⁰ fixée par la banque centrale", "s")
+/* ---------- INTRO, séance 6 ---------- */
+g_fig("ricardo", "Ricardo : tout le monde y gagne", "**À regarder :** le total. Pour 2 lots de vin et 2 lots de drap, il fallait 390 personnes ; en se spécialisant, 360 suffisent. (Tableau de ta séance 6, en personnes par an.)", () => {
+  const c = (x, y, s, k) => g_box(x, y, 104, 34, [s], k);
+  return { h: 262, body: g_t(166, 16, "Vin", "h") + g_t(282, 16, "Drap", "h") + g_t(2, 46, "Portugal", "b", "start") + c(114, 24, "80", "v") + c(230, 24, "90", "") + g_t(2, 88, "Angleterre", "b", "start") + c(114, 66, "120", "") + c(230, 66, "100", "g") + g_t(170, 122, "Le Portugal est meilleur partout, mais surtout en vin.", "s") + g_t(170, 137, "L’Angleterre est moins bonne partout, mais moins en drap.", "s") +
+    g_box(2, 150, 160, 46, ["Portugal : vin", "2 × 80 = 160"], "v") + g_box(178, 150, 160, 46, ["Angleterre : drap", "2 × 100 = 200"], "g") + g_box(2, 214, 160, 42, ["Avant : 390", "80 + 90 + 120 + 100"]) + g_box(178, 214, 160, 42, ["Après : 360", "160 + 200"], "a") + g_a([[162, 235], [177, 235]]) };
+});
+g_fig("vertueux", "Le cercle vertueux des échanges", "**À regarder :** le maillon « économies d’échelle ». Produire plus fait baisser le coût de chaque unité, ce qui aide à vendre encore plus.", () => ({
+  h: 244, body: g_box(100, 4, 140, 38, ["Croissance"], "a") + g_box(212, 80, 124, 48, ["Échanges ↑", "marchés plus grands"]) + g_box(180, 184, 156, 48, ["Économies d’échelle", "coût par unité ↓"], "g") + g_box(4, 184, 152, 48, ["Prix compétitifs"]) + g_box(4, 80, 124, 48, ["Exportations ↑"], "v") + g_a([[240, 23], [274, 40], [274, 78]]) + g_a([[274, 128], [262, 182]]) + g_a([[180, 208], [158, 208]]) + g_a([[76, 184], [66, 130]]) + g_a([[66, 80], [66, 40], [98, 23]])
+}));
+g_fig("escalier", "S’unir par étapes, de la plus simple à la plus forte", "**À regarder :** chaque marche garde la précédente et ajoute quelque chose. La zone euro en est à la 5e marche.", () => {
+  const l = [["1 · Zone de libre-échange", "plus de droits de douane entre membres", ""], ["2 · Union douanière", "+ même tarif envers les autres pays", ""], ["3 · Marché commun", "+ capitaux et travailleurs circulent", ""], ["4 · Union économique", "+ politiques communes", ""], ["5 · Union économique et monétaire", "+ une seule monnaie", "g"], ["6 · Union économique totale", "+ tout en commun", ""]];
+  return { h: 6 * 50 + 2, body: l.map((e, i) => g_box(2 + i * 9, 2 + (5 - i) * 50, 336 - i * 9 - (0), 44, [e[0], e[1]], e[2])).join("") };
+});
+
+/* ---------- INTRO, séance 7 ---------- */
+g_fig("goldpoints", "Étalon-or : le déficit se corrige tout seul", "**À regarder :** on revient au point de départ sans que personne ne décide rien. Pour un excédent, tout s’inverse : l’or entre, les prix montent.", () => {
+  const c = g_chain([["Déficit commercial", "", "r"], ["Le pays paie en or : l’or sort"], ["Moins de monnaie en circulation"], ["Les prix baissent"], ["Les exportations repartent", "", "v"], ["Le déficit disparaît", "", "v"]], 34, 4, 302);
+  return { h: c.h, body: c.out + g_a([[34, c.h - 20], [12, c.h - 20], [12, 20], [32, 20]], "dash") };
+});
+g_fig("nmoins1", "Le principe de N − 1", "**À regarder :** 5 monnaies, mais seulement 4 taux à défendre. Le pays au centre n’en défend aucun : il est libre, les autres subissent.", () => ({
+  h: 236, body: [[62, 40, "France"], [278, 40, "Allemagne"], [62, 186, "Royaume-Uni"], [278, 186, "Japon"]].map((p) => g_l(170, 113, p[0], p[1], "b")).join("") + [[62, 40, "Franc"], [278, 40, "Mark"], [62, 186, "Livre"], [278, 186, "Yen"]].map((p) => g_box(p[0] - 52, p[1] - 19, 104, 38, [p[2]], "a")).join("") + '<circle class="bx g" cx="170" cy="113" r="42"/>' + g_t(170, 110, "Dollar", "h") + g_t(170, 126, "libre", "s") + g_t(170, 230, "N = 5 monnaies, N − 1 = 4 taux de change", "b")
+}));
+g_fig("jcurve", "Après une dévaluation : la courbe en J", "**À regarder :** le creux. Au début, les importations coûtent plus cher et le solde plonge. Ensuite les exportations, devenues moins chères, augmentent. (Dessinée sur ta diapo, sans son nom.)", () => ({
+  h: 232, body: g_a([[36, 208], [36, 26]], "ax") + g_t(30, 18, "Solde commercial", "b", "start") + g_a([[36, 120], [334, 120]], "ax") + g_t(334, 137, "Temps", "b", "end") + g_t(29, 125, "0", "b", "end") + g_r(92, 120, 100, 72, "zone r") + g_p("M50 120 L92 120 C110 120 110 186 142 186 C176 186 184 140 196 120 C216 84 256 48 312 40", "b") + g_dot(92, 120, "g") + g_t(92, 108, "dévaluation", "b g") + g_t(142, 206, "ça empire d’abord", "b r") + g_t(334, 104, "puis ça va mieux", "b v", "end")
+}));
+g_fig("serpent", "Le SME : un couloir autour du cours pivot", "**À regarder :** les deux points. Quand une monnaie touche le bord, la banque centrale achète ou vend des devises pour la ramener dans le couloir.", () => ({
+  h: 206, body: g_r(4, 52, 332, 104, "zone") + g_l(4, 52, 336, 52, "r") + g_l(4, 156, 336, 156, "v") + g_l(4, 104, 336, 104, "dash") + g_t(172, 98, "cours pivot, en ECU", "s", "start") + g_p("M8 128 C36 84 56 54 86 54 C130 54 158 150 212 154 C254 156 286 96 332 74", "b") + g_dot(86, 53, "r") + g_dot(212, 155, "v") + g_t(334, 43, "+ 2,25 %", "b r", "end") + g_t(334, 173, "− 2,25 %", "b v", "end") + g_t(86, 40, "trop chère : on vend", "s") + g_t(212, 176, "trop faible : on achète", "s").replace('x="212"', 'x="186"') + g_t(170, 200, "Espagne et Portugal : ± 6 %", "s")
+}));
+g_fig("smi", "Fixe ou flottant : 140 ans d’un coup d’œil", "**À regarder :** l’alternance. En bleu les périodes de changes fixes, en doré le désordre ou le flottement.", () => {
+  const l = [["1880-1914", "Étalon-or", "a"], ["1922-1929", "Étalon de change-or (Gênes)", "a"], ["1929-1944", "Zones monétaires rivales", "g"], ["1944-1971", "Bretton Woods : 35 $ = 1 once d’or", "a"], ["1971-1976", "Tunnel de ± 2,25 %, puis désordre", "g"], ["Depuis 1976", "Changes flottants (Jamaïque)", "g"], ["1999", "Euro : une seule monnaie", "a"]];
+  return { h: l.length * 40, body: g_l(92, 16, 92, l.length * 40 - 24, "fin") + l.map((r, i) => { const y = 2 + i * 40; return g_t(80, y + 21, r[0], "b", "end") + g_dot(92, y + 16, r[2]) + g_box(104, y, 234, 33, [r[1]], r[2]); }).join("") };
+});
+
+/* ---------- INTRO, dissertation ---------- */
+g_fig("entonnoir", "L’introduction : un entonnoir", "**À regarder :** on part large et on resserre jusqu’à la question. Le plan vient après la question, jamais avant.", () => ({
+  h: 206, body: [["1 · Accroche", "un fait, une date"], ["2 · Définitions"], ["3 · Contexte"], ["4 · Problématique"], ["5 · Annonce du plan"]].map((r, i) => g_box(2 + i * 24, 2 + i * 40, 336 - i * 48, 34, [r[0]], i === 3 ? "g" : i === 4 ? "a" : "")).join("")
 }));
 
-g_fig("politiques", "m4", "Équilibre et politiques", "Budget ou monnaie : qu’est-ce qui bouge ?", "Les deux font monter Y. La différence est sur le taux : il monte avec le budget, il baisse avec la monnaie.", () => {
-  const panel = (dx, title, cls, move, iTxt) => g_t(dx + 86, 16, title, "h") +
-    g_a([[dx + 22, 176], [dx + 22, 30]], "ax") + g_a([[dx + 22, 176], [dx + 166, 176]], "ax") + g_t(dx + 16, 38, "i", "b", "end") + g_t(dx + 166, 190, "Y", "b", "end") + move +
-    g_box(dx + 22, 200, 144, 40, ["Y ↑", iTxt], cls);
-  const budget = g_l(36, 66, 124, 160, "b") + g_l(66, 52, 160, 152, "b dash") + g_l(36, 160, 156, 54, "y") + g_dot(83, 118) + g_dot(106, 98) + g_a([[88, 114], [102, 102]], "g") +
-    g_t(130, 162, "IS", "b a") + g_t(166, 148, "IS’", "b a") + g_t(164, 58, "LM", "b g", "end").replace('x="164"', 'x="174"');
-  const money = g_l(218, 56, 334, 160, "b") + g_l(212, 148, 302, 50, "y") + g_l(244, 168, 342, 62, "y dash") + g_dot(256, 90) + g_dot(290, 121) + g_a([[262, 95], [284, 115]], "g") +
-    g_t(344, 162, "IS", "b a") + g_t(304, 46, "LM", "b g") + g_t(346, 58, "LM’", "b g", "end").replace('x="346"', 'x="356"');
-  return { h: 248, body: panel(0, "Budgétaire", "r", budget, "i ↑ (éviction)") + panel(184, "Monétaire", "v", money, "i ↓") };
-});
-
-/* ---------- INTRO ÉCO ---------- */
-g_fig("cycle", "i1", "Le cycle économique", "Les 4 moments d’un cycle", "Un cycle n’est « prospère » que lorsqu’il dépasse le pic précédent. La tendance de fond, elle, est la croissance.", () => ({
-  h: 250,
-  body: g_axes(34, 20, 344, 214, "temps", "PIB") +
-    g_l(40, 186, 336, 74, "dash") + g_t(258, 132, "tendance", "s", "start") +
-    g_p("M40 180 C70 176 82 86 118 86 S166 184 198 180 S262 40 298 44 S322 76 338 100", "b") +
-    g_dot(118, 86, "g") + g_t(118, 76, "maximum (pic)", "b g") + g_dot(194, 181, "r") + g_t(196, 200, "creux", "b r") +
-    g_t(68, 122, "expansion", "s v", "end") + g_t(168, 122, "contraction", "s r", "start") +
-    g_l(118, 86, 252, 86, "g dash") + g_t(262, 40, "prospérité", "b v", "end") + g_t(180, 244, "Croissance = long terme · expansion = court terme", "s")
-}));
-
-g_fig("cycles4", "i1", "Le cycle économique", "Quatre durées à comparer", "Longueur des barres proportionnelle à la durée maximale de chaque cycle.", () => {
-  let o = "";
-  [["Kitchin", 3, 5, "stocks"], ["Juglar", 7, 11, "affaires"], ["Kuznets", 15, 25, "croissance"], ["Kondratiev", 45, 70, "innovations"]].forEach((c, i) => {
-    const y = 12 + i * 44;
-    o += g_t(8, y + 12, c[0], "b", "start") + g_t(8, y + 26, c[3], "s", "start") + '<rect class="col" x="96" y="' + y + '" width="' + c[2] * 3 + '" height="22" rx="5"/>' +
-      '<rect class="col g" x="96" y="' + y + '" width="' + c[1] * 3 + '" height="22" rx="5"/>' + g_t(c[2] > 40 ? 306 : 104 + c[2] * 3, c[2] > 40 ? y + 36 : y + 15, c[1] + " à " + c[2] + " ans", "b", c[2] > 40 ? "end" : "start");
-  });
-  return { h: 194, body: o };
-});
-
-g_fig("kondra", "i1", "Kondratiev et les grappes", "Trois vagues d’innovations", "Chaque grappe d’innovations lance une nouvelle vague longue (idée de Schumpeter).", () => {
-  const w = (x, n, d, a, b, cls) => g_p("M" + x + " 120 C" + (x + 30) + " 120 " + (x + 34) + " 46 " + (x + 56) + " 46 S" + (x + 82) + " 120 " + (x + 112) + " 120", cls) +
-    g_t(x + 56, 36, n, "h") + g_t(x + 56, 138, d, "b") + g_t(x + 56, 156, a, "s") + g_t(x + 56, 170, b, "s");
-  return { h: 182, body: w(10, "1er", "1780-1842", "vapeur, charbon", "textile", "b") + w(124, "2e", "1842-1897", "chemin de fer", "métallurgie", "g") + w(238, "3e", "1897-1942", "électricité, auto", "chimie, moteur", "y") + g_l(10, 120, 350, 120, "ax") };
-});
-
-g_fig("hyper", "i2", "Hyperinflation", "La spirale de l’hyperinflation", "Allemagne 1922-1924 : les prix doublent toutes les 48 heures.", () => ({
-  h: 236,
-  body: g_box(8, 8, 160, 44, ["Pénuries", "demande > offre"]) + g_box(192, 8, 160, 44, ["Création monétaire", "+ fin du mark-or"]) +
-    g_a([[88, 52], [150, 86]]) + g_a([[272, 52], [210, 86]]) + g_box(110, 88, 140, 40, ["Les prix montent"], "r") +
-    g_a([[180, 128], [180, 152]]) + g_box(90, 154, 180, 34, ["La monnaie perd sa valeur"], "r") +
-    g_a([[90, 171], [58, 171], [58, 108], [110, 108]], "r") + g_t(52, 144, "en boucle", "s r", "end") +
-    g_a([[180, 188], [180, 206]]) + g_t(180, 226, "Ruine des classes moyennes, dirigisme", "b")
-}));
-
-g_fig("intens", "i2", "extensive ou intensive", "Produire plus : deux chemins", "Extensive : plus d’ouvriers ou de machines. Intensive : les mêmes, mais plus efficaces (A).", () => {
-  const men = (x, y, n, cls) => Array.from({ length: n }, (_, i) => '<rect class="bx ' + cls + '" x="' + (x + i * 22) + '" y="' + y + '" width="17" height="17" rx="4"/>').join("");
-  return { h: 190,
-    body: g_t(180, 14, "Départ", "b") + men(148, 22, 3, "") + g_t(232, 35, "→ Y = 3", "s", "start") +
-      g_a([[150, 46], [96, 72]]) + g_a([[210, 46], [264, 72]]) +
-      g_t(88, 90, "Extensive : ↑ L, K", "b a") + men(22, 100, 6, "a") + g_t(88, 140, "2 fois plus de facteurs", "s") + g_t(88, 162, "Y = 6", "h") +
-      g_t(272, 90, "Intensive : ↑ A", "b g") + men(240, 100, 3, "g") + g_t(272, 140, "mêmes facteurs, ×2", "s") + g_t(272, 162, "Y = 6", "h") + g_t(180, 186, "Y = A · F(K, L)", "b") };
-});
-
-g_fig("phases", "i3", "Quatre types de crises", "Les 4 phases d’une crise", "Le même enchaînement sert à raconter 1873, 1929 ou 2008.", () => {
-  const c = g_chain([["1 · Déclenchement", "un choc, un krach", "r"], ["2 · Propagation", "aux autres secteurs"], ["3 · Généralisation", "récession de l’économie"], ["4 · Mondialisation", "les autres pays", "r"]]);
-  return { h: c.h, body: c.out };
-});
-
-g_fig("c1929", "i3", "Crise de 1929", "1929 : de Wall Street au monde", "Chaque étage entraîne le suivant.", () => {
-  const c = g_chain([["Bulle : actions surcotées"], ["Krach du 24 octobre 1929", "vente massive d’actions", "r"], ["Crise bancaire", "1 352 faillites en 1930", "r"], ["Entreprises en faillite, chômage"], ["Crise de confiance", "ruée aux guichets"], ["Contagion mondiale", "dettes bancaires et protectionnisme", "r"]]);
-  return { h: c.h, body: c.out };
-});
-
-g_fig("subprimes", "i3", "subprimes", "Subprimes : le piège qui se referme", "La boucle de droite est le cœur du problème : les ventes font baisser les prix, ce qui aggrave les défauts.", () => {
-  const c = g_chain([["Prêts à des ménages fragiles"], ["Bulle immobilière et de crédit"], ["Le taux devient variable", "les mensualités montent"], ["Défauts de paiement en masse", "", "r"], ["Les banques revendent les maisons"], ["Les prix chutent", "", "r"]], 4, 30, 260);
-  return { h: c.h, body: c.out + g_a([[290, c.h - 22], [330, c.h - 22], [330, 196], [290, 196]], "r") + g_t(342, c.h - 90, "boucle", "s r").replace("<text ", '<text transform="rotate(-90 342 ' + (c.h - 90) + ')" ') };
-});
-
-g_fig("c1973", "i3", "crise de 1973", "1973 : la stagflation", "Ici le problème vient de l’offre : les coûts montent, les profits et l’investissement baissent.", () => ({
-  h: 208,
-  body: g_box(90, 6, 180, 42, ["Choc pétrolier", "baril : 3 $ → 15 $"], "r") + g_a([[180, 48], [180, 68]]) + g_box(90, 70, 180, 34, ["Coûts de production ↑"]) +
-    g_a([[130, 104], [90, 132]]) + g_a([[230, 104], [270, 132]]) + g_box(16, 134, 148, 40, ["Les prix montent", "INFLATION"], "r") + g_box(196, 134, 148, 40, ["Profits ↓, emploi ↓", "CHÔMAGE"], "r") +
-    g_t(180, 200, "Les deux à la fois = stagflation", "h")
-}));
-
-g_fig("finance", "i4", "directe ou indirecte", "Comment l’argent arrive aux entreprises", "Deux routes entre ceux qui épargnent et ceux qui investissent.", () => ({
-  h: 198,
-  body: g_box(8, 76, 92, 46, ["Épargnants", "ont l’argent"], "v") + g_box(260, 76, 92, 46, ["Entreprises", "en ont besoin"], "a") +
-    g_a([[54, 76], [54, 30], [122, 30]], "b") + g_box(122, 10, 116, 40, ["Marché", "actions, obligations"]) + g_a([[238, 30], [306, 30], [306, 76]], "b") + g_t(180, 66, "DIRECTE (USA, R.-Uni)", "b a") +
-    g_a([[54, 122], [54, 164], [122, 164]], "y") + g_box(122, 144, 116, 40, ["Banque", "dépôts → crédits"]) + g_a([[238, 164], [306, 164], [306, 122]], "y") + g_t(180, 136, "INDIRECTE (France, Japon)", "b g")
-}));
-
-g_fig("carre", "i5", "carré magique", "Le carré magique de Kaldor", "Plus la surface est grande, meilleure est la situation. Le difficile est d’étirer les quatre coins à la fois (exemple illustratif).", () => ({
-  h: 262,
-  body: g_l(180, 34, 180, 226, "ax") + g_l(84, 130, 276, 130, "ax") +
-    '<polygon class="area ideal" points="180,42 268,130 180,218 92,130"/><polygon class="area" points="180,70 232,130 180,200 148,130"/>' +
-    g_t(180, 24, "Croissance ↑", "b") + g_t(350, 126, "Stabilité", "b", "end") + g_t(350, 142, "des prix", "s", "end") + g_t(180, 244, "Équilibre extérieur", "b") + g_t(10, 126, "Plein", "b", "start") + g_t(10, 142, "emploi", "s", "start") +
-    g_t(14, 34, "- - idéal", "s v", "start") + g_t(14, 50, "— réel", "s a", "start")
-}));
-
-g_fig("stopgo", "i5", "Stop", "Stop & Go : freiner puis relancer", "La politique va à contre-courant du cycle pour l’aplatir.", () => ({
-  h: 222,
-  body: g_p("M20 112 C55 20 100 20 135 112 S220 204 255 112 S320 34 345 70", "b dash") + g_p("M20 112 C55 68 100 68 135 112 S220 156 255 112 S320 74 345 90", "y") + g_l(16, 112, 348, 112, "ax") +
-    g_t(78, 20, "Surchauffe", "b r") + g_a([[78, 48], [78, 74]], "r") + g_t(148, 64, "STOP : rigueur", "b r", "middle").replace('x="148"', 'x="164"') +
-    g_t(196, 208, "Récession", "b a") + g_a([[196, 178], [196, 150]], "g") + g_t(264, 170, "GO : relance", "b v", "start").replace('x="264"', 'x="246"') +
-    g_t(10, 218, "- - sans État", "s a", "start") + g_t(352, 218, "— avec", "s g", "end")
-}));
-
-g_fig("ricardo", "i6", "pays échangent", "Avantage comparatif : l’exemple de Ricardo", "Exemple classique de Ricardo (il n’est pas chiffré dans tes séances). Heures de travail pour produire une unité.", () => {
-  const cell = (x, y, w, s, cls) => g_box(x, y, w, 34, [s], cls);
-  return { h: 244,
-    body: g_t(166, 18, "1 vin", "b") + g_t(286, 18, "1 drap", "b") +
-      g_t(10, 47, "Portugal", "b", "start") + cell(110, 26, 112, "80 h", "v") + cell(230, 26, 112, "90 h", "") +
-      g_t(10, 87, "Angleterre", "b", "start") + cell(110, 66, 112, "120 h", "") + cell(230, 66, 112, "100 h", "g") +
-      g_t(10, 126, "Port. / Angl.", "s", "start") + g_t(166, 126, "0,67", "b v") + g_t(286, 126, "0,90", "b") +
-      g_t(180, 154, "Le Portugal est meilleur partout (avantage absolu)…", "s") +
-      g_a([[110, 164], [90, 186]], "g") + g_a([[250, 164], [270, 186]], "y") +
-      g_box(8, 188, 168, 46, ["Portugal → vin", "là où il gagne le plus"], "v") + g_box(184, 188, 168, 46, ["Angleterre → drap", "là où elle perd le moins"], "g") };
-});
-
-g_fig("vertueux", "i6", "Structure des échanges", "Le cercle vertueux des échanges", "La boucle se renforce à chaque tour.", () => ({
-  h: 240,
-  body: g_box(110, 6, 140, 38, ["Croissance"], "a") + g_box(232, 82, 120, 46, ["Échanges ↑", "marchés plus grands"]) + g_box(190, 186, 160, 46, ["Économies d’échelle", "coût par unité ↓"]) + g_box(10, 186, 150, 46, ["Compétitivité-prix ↑"]) + g_box(8, 82, 120, 46, ["Exportations ↑"], "v") +
-    g_a([[250, 26], [292, 40], [292, 82]]) + g_a([[292, 128], [278, 186]]) + g_a([[190, 209], [160, 209]]) + g_a([[82, 186], [68, 128]]) + g_a([[68, 82], [68, 40], [110, 26]])
-}));
-
-g_fig("goldpoints", "i7", "étalon-or", "Étalon-or : le déficit se corrige seul", "Pour un excédent, toutes les flèches s’inversent : l’or entre, les prix montent.", () => {
-  const c = g_chain([["Déficit commercial", "", "r"], ["L’or sort du pays"], ["Masse monétaire ↓"], ["Prix ↓"], ["Compétitivité ↑, exportations ↑", "", "v"], ["Le déficit se résorbe", "", "v"]], 4, 46, 268);
-  return { h: c.h, body: c.out + g_a([[46, c.h - 21], [20, c.h - 21], [20, 19], [46, 19]], "dash") };
-});
-
-g_fig("smi", "i7", "système monétaire international", "Fixe ou flottant : 140 ans d’un coup d’œil", "Bleu : changes fixes. Or : désordre ou flottement.", () => {
-  const rows = [["1880-1914", "Étalon-or", "a"], ["1922-1929", "Étalon de change-or (Gênes)", "a"], ["1929-1944", "Balkanisation monétaire", "g"], ["1944-1971", "Bretton Woods : $ = or", "a"], ["1971-1976", "Tunnel ±2,25 % puis désordre", "g"], ["depuis 1976", "Changes flottants (Jamaïque)", "g"], ["1999", "Euro : change fixe entre membres", "a"]];
-  return { h: rows.length * 36 + 6, body: g_l(96, 10, 96, rows.length * 36, "ax") + rows.map((r, i) => { const y = 6 + i * 36; return g_t(86, y + 19, r[0], "b", "end") + g_dot(96, y + 15, r[2] === "g" ? "g" : "") + g_box(110, y, 242, 30, [r[1]], r[2]); }).join("") };
-});
-
-g_fig("entonnoir", "i8", "introduction en 5 temps", "L’introduction : un entonnoir", "On part large et on resserre jusqu’à la question, puis on annonce le plan.", () => {
-  const rows = [["1 · Accroche"], ["2 · Définitions"], ["3 · Intérêt, contexte"], ["4 · Problématique"], ["5 · Annonce du plan"]];
-  return { h: 5 * 40 + 4, body: rows.map((r, i) => g_box(10 + i * 24, 4 + i * 40, 340 - i * 48, 33, r, i === 3 ? "g" : i === 4 ? "a" : "")).join("") };
-});
-
-/* ---------- placement dans les fiches : juste après l'intertitre visé ---------- */
-const figHtml = (f) => { const d = f.draw(); return '<figure class="fig" id="fig-' + f.id + '"><div class="figt">' + g_e(f.title) + '</div><svg viewBox="0 0 360 ' + d.h + '" role="img" aria-label="' + g_e(f.title + ". " + f.cap) + '">' + d.body + "</svg><figcaption>" + g_e(f.cap) + "</figcaption></figure>"; };
-FIGS.slice().reverse().forEach((f) => {
-  const th = THEMES.find((t) => t.id === f.th);
-  const i = th.fiche.findIndex((b) => b.t === "h" && b.x.includes(f.after));
-  if (i < 0) th.fiche.push({ t: "fig", f }); else th.fiche.splice(i + 1, 0, { t: "fig", f });
-});
+const figHtml = (f) => { const d = f.draw(); return '<figure class="fig" id="fig-' + f.id + '"><div class="ti">' + md(f.title) + '</div><svg viewBox="0 0 340 ' + Math.ceil(d.h) + '" role="img" aria-label="' + g_e(plain(f.title + ". " + f.cap)).replace(/"/g, "") + '">' + d.body + "</svg><figcaption>" + md(f.cap) + "</figcaption></figure>"; };
