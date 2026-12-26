@@ -535,7 +535,8 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
   .lab { grid-template-columns: minmax(0, 1fr) 330px; gap: 30px; align-items: start; } .lab .ecran { border: 0; top: 72px; } .cl .pt { margin-top: 9px; } .acts .btn { min-height: 54px; } .face .h.tel { display: none; }
 }
 @media (max-width: 999px) { .face .h.pc { display: none; } }
-@media (max-width: 374px) { :root { --g: 14px; } .top .ou span { display: none; } body { font-size: 16px; } .tab { font-size: 13.500px; padding: 0 3px; } .outils { gap: 8px; } .ou1 { padding: 12px; } }
+@media (max-width: 640px) { .top.retour .ser { display: none; } }
+@media (max-width: 374px) { :root { --g: 14px; } .top { gap: 2px; } .top .ou { font-size: 14.500px; } .top .ou span { display: none; } body { font-size: 16px; } .tab { font-size: 13.500px; padding: 0 3px; } .outils { gap: 8px; } .ou1 { padding: 12px; } }
 
 /* ---------- moins d'animations ---------- */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } .fcin { transition: none; } }
@@ -563,7 +564,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
 <script>
 (function () {
 "use strict";
-const VERSION = "2026-12-26-b189b75";
+const VERSION = "2026-12-26-503499c";
 /* ÉcoFlash — helpers de contenu.
    Écriture des textes : **gras**  *italique*  `formule`  ==surligné==  ⇒ ou → (flèche dessinée).
    Dans une formule : a/b devient une vraie fraction, C₀ ou C~0~ un indice, M^T un exposant. */
@@ -4059,7 +4060,7 @@ function top(titre, retour) {
   const d = daysToExam(), s = streak(), acc = !titre;
   return '<div class="top' + (retour ? " retour" : "") + '">' + (retour ? '<button class="ib" data-back="' + retour + '" aria-label="Retour">' + ic("back") + "</button>" : "") +
     (acc ? '<a class="brand" href="#home" data-go="home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 30.500 14 23l7.500 4.500L31 16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="11.500" r="4.200" fill="#f4b41a" stroke="none"/></svg>ÉcoFlash</a>' : '<div class="ou">' + titre + "</div>") + '<div class="sp"></div>' +
-    (s ? '<span class="jb" title="' + pl(s, "jour") + ' d’affilée avec au moins une réponse">' + ic("flame") + s + "</span>" : "") +
+    (s ? '<span class="jb ser" title="' + pl(s, "jour") + ' d’affilée avec au moins une réponse">' + ic("flame") + s + "</span>" : "") +
     (!acc && d >= 0 ? '<button class="jb" data-go="reglages" title="Partiels : changer la date">' + (d === 0 ? "Jour J" : "J−" + d) + "</button>" : "") +
     '<button class="ib" data-act="search" aria-label="Chercher">' + ic("search") + "</button>" + '<button class="ib" data-go="reglages" aria-label="Réglages">' + ic("gear") + "</button></div>";
 }

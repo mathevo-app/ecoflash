@@ -34,7 +34,7 @@ function top(titre, retour) {
   const d = daysToExam(), s = streak(), acc = !titre;
   return '<div class="top' + (retour ? " retour" : "") + '">' + (retour ? '<button class="ib" data-back="' + retour + '" aria-label="Retour">' + ic("back") + "</button>" : "") +
     (acc ? '<a class="brand" href="#home" data-go="home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 30.500 14 23l7.500 4.500L31 16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="11.500" r="4.200" fill="#f4b41a" stroke="none"/></svg>ÉcoFlash</a>' : '<div class="ou">' + titre + "</div>") + '<div class="sp"></div>' +
-    (s ? '<span class="jb" title="' + pl(s, "jour") + ' d’affilée avec au moins une réponse">' + ic("flame") + s + "</span>" : "") +
+    (s ? '<span class="jb ser" title="' + pl(s, "jour") + ' d’affilée avec au moins une réponse">' + ic("flame") + s + "</span>" : "") +
     (!acc && d >= 0 ? '<button class="jb" data-go="reglages" title="Partiels : changer la date">' + (d === 0 ? "Jour J" : "J−" + d) + "</button>" : "") +
     '<button class="ib" data-act="search" aria-label="Chercher">' + ic("search") + "</button>" + '<button class="ib" data-go="reglages" aria-label="Réglages">' + ic("gear") + "</button></div>";
 }

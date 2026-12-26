@@ -513,7 +513,8 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
   .lab { grid-template-columns: minmax(0, 1fr) 330px; gap: 30px; align-items: start; } .lab .ecran { border: 0; top: 72px; } .cl .pt { margin-top: 9px; } .acts .btn { min-height: 54px; } .face .h.tel { display: none; }
 }
 @media (max-width: 999px) { .face .h.pc { display: none; } }
-@media (max-width: 374px) { :root { --g: 14px; } .top .ou span { display: none; } body { font-size: 16px; } .tab { font-size: 13.500px; padding: 0 3px; } .outils { gap: 8px; } .ou1 { padding: 12px; } }
+@media (max-width: 640px) { .top.retour .ser { display: none; } }
+@media (max-width: 374px) { :root { --g: 14px; } .top { gap: 2px; } .top .ou { font-size: 14.500px; } .top .ou span { display: none; } body { font-size: 16px; } .tab { font-size: 13.500px; padding: 0 3px; } .outils { gap: 8px; } .ou1 { padding: 12px; } }
 
 /* ---------- moins d'animations ---------- */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } .fcin { transition: none; } }
