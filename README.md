@@ -77,7 +77,7 @@ L'idée du billet de banque : aplats francs, bleu pour la Macro et or pour l'Int
 
 ## Contenu manquant
 
-- Macroéconomie 1 : diapos du chapitre 5 (offre et demande globales) et du chapitre 4. La fiche IS-LM s'appuie sur les deux TD et la version classique du modèle.
+- Macroéconomie 1 : diapos du chapitre 5 (offre et demande globales), du chapitre 1 et du chapitre 4. La fiche du chapitre 1 suit les résumés de TD ; la fiche IS-LM s'appuie sur les deux TD et la version classique du modèle.
 - Introduction à l'analyse économique : séance 8.
 
 Ces manques sont affichés dans l'application (`MANQUE` dans `data-prelude.js`). La méthode de dissertation, les sujets et les questions de synthèse ne viennent pas du cours : ils sont construits à partir de son contenu.

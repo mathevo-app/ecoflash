@@ -564,7 +564,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
 <script>
 (function () {
 "use strict";
-const VERSION = "2026-12-26-503499c";
+const VERSION = "2026-12-26-40384f2";
 /* ÉcoFlash — helpers de contenu.
    Écriture des textes : **gras**  *italique*  `formule`  ==surligné==  ⇒ ou → (flèche dessinée).
    Dans une formule : a/b devient une vraie fraction, C₀ ou C~0~ un indice, M^T un exposant. */
@@ -576,7 +576,7 @@ const SUBJECTS = [
 ];
 /* chapitres annoncés mais dont le cours n'est pas encore dans les fichiers */
 const MANQUE = {
-  macro: { num: "Chap. 5", title: "Offre globale et demande globale", x: "Les diapos du chapitre 5 ne sont pas dans tes fichiers. Le chapitre 4 (IS-LM), lui, est fait à partir des deux TD : ses diapos manquent aussi." },
+  macro: { num: "Chap. 5", title: "Offre globale et demande globale", x: "Les diapos du chapitre 5 ne sont pas dans tes fichiers. Celles des chapitres 1 et 4 non plus : ces deux fiches sont faites à partir de tes TD." },
   intro: { num: "Séance 8", title: "Séance 8", x: "Le PDF de la séance 8 n’est pas dans tes fichiers. Il est sur Moodle." }
 };
 const THEMES = [];
@@ -671,6 +671,7 @@ addTheme({
       TB(["Étape", "Ventes", "Achats", "Valeur ajoutée"], [["Agriculteur", "100", "0", "100"], ["Meunier", "180", "100", "80"], ["Boulanger", "300", "180", "120"], ["**Total**", "", "", "**300**"]]),
       P("Additionner les ventes (580) compterait le blé trois fois. La somme des valeurs ajoutées donne 300 : la valeur du pain vendu au client.")
     ]),
+    SRC("**Les diapos du chapitre 1 ne sont pas dans tes fichiers.** Cette fiche suit les deux résumés de tes TD (séances 1 et 2). Compare avec les diapos dès que tu les as."),
     SRC("**PIB par les revenus.** Ton cours ajoute (X − M). Dans la plupart des manuels, le PIB par les revenus est seulement salaires + profits + impôts nets : les exportations ont déjà été distribuées en salaires et en profits. À l’examen, écris la formule du cours."),
 
     H("Nominal, réel, inflation", "Quand les prix montent, le PIB grossit même si on ne produit rien de plus."),
@@ -4178,7 +4179,7 @@ VIEWS.home = () => {
     '<div class="mats">' + SUBJECTS.map(carteMatiere).join("") + "</div>" +
     '<h2 class="tt">À travailler d’abord</h2><div class="liste deux">' + prio.map((o) => '<button class="li s-' + o.t.subject + '" data-go="t-' + o.t.id + '">' + rosp(o.t.id, o.x.pct, 46, numOf(o.t)) + "<span><b>" + esc(o.t.title) + "</b><small>" + court(o.t) + " · " + raison(o.t, o.x) + "</small></span>" + ic("chev") + "</button>").join("") + "</div>" +
     '<h2 class="tt">Réviser autrement</h2><div class="outils">' + [["figs-macro", "sigma", "Schémas", "Chaque mécanisme en un dessin"], ["lexique", "book", "Lexique", LEXIQUE.length + " mots expliqués simplement"], ["keys-intro", "cal", "Dates et frise", "À connaître par cœur, avec mode test"], ["formulas", "calc", "Formules", "Avec le sens de chaque lettre"], ["lab-islm", "sliders", "Courbes IS-LM", "Bouge IS et LM, lis l’effet"], ["lab-mult", "coins", "Multiplicateur", "Suis 1 € tour après tour"], ["play-quiz-all-err", "target", "Mes erreurs", err ? pl(err, "question") + " à refaire" : "Aucune pour l’instant"], ["verifier", "quiz", "À vérifier", "Points du cours à confirmer"]].map(outil).join("") + "</div>" +
-    '<div class="manque">' + ic("info") + "<div><b>Ce qui manque encore :</b> le chapitre 5 et les diapos du chapitre 4 en Macro, la séance 8 en Intro éco. Dès que les PDF sont dans ton dossier Économie, on peut les ajouter.</div></div>";
+    '<div class="manque">' + ic("info") + "<div><b>Ce qui manque encore :</b> en Macro, le chapitre 5 et les diapos des chapitres 1 et 4 ; en Intro éco, la séance 8. Dès que les PDF sont dans ton dossier Économie, on peut les ajouter.</div></div>";
   return { html };
 };
 function parse2(r) { const p = r.split("-"); const t = THM[p[1]]; return p[0] === "t" && t ? { t, o: ONGLET[p[2]] ? p[2] : "fiche" } : null; }

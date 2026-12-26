@@ -9,7 +9,7 @@ const SUBJECTS = [
 ];
 /* chapitres annoncés mais dont le cours n'est pas encore dans les fichiers */
 const MANQUE = {
-  macro: { num: "Chap. 5", title: "Offre globale et demande globale", x: "Les diapos du chapitre 5 ne sont pas dans tes fichiers. Le chapitre 4 (IS-LM), lui, est fait à partir des deux TD : ses diapos manquent aussi." },
+  macro: { num: "Chap. 5", title: "Offre globale et demande globale", x: "Les diapos du chapitre 5 ne sont pas dans tes fichiers. Celles des chapitres 1 et 4 non plus : ces deux fiches sont faites à partir de tes TD." },
   intro: { num: "Séance 8", title: "Séance 8", x: "Le PDF de la séance 8 n’est pas dans tes fichiers. Il est sur Moodle." }
 };
 const THEMES = [];

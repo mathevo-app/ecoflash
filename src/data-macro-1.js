@@ -71,6 +71,7 @@ addTheme({
       TB(["Étape", "Ventes", "Achats", "Valeur ajoutée"], [["Agriculteur", "100", "0", "100"], ["Meunier", "180", "100", "80"], ["Boulanger", "300", "180", "120"], ["**Total**", "", "", "**300**"]]),
       P("Additionner les ventes (580) compterait le blé trois fois. La somme des valeurs ajoutées donne 300 : la valeur du pain vendu au client.")
     ]),
+    SRC("**Les diapos du chapitre 1 ne sont pas dans tes fichiers.** Cette fiche suit les deux résumés de tes TD (séances 1 et 2). Compare avec les diapos dès que tu les as."),
     SRC("**PIB par les revenus.** Ton cours ajoute (X − M). Dans la plupart des manuels, le PIB par les revenus est seulement salaires + profits + impôts nets : les exportations ont déjà été distribuées en salaires et en profits. À l’examen, écris la formule du cours."),
 
     H("Nominal, réel, inflation", "Quand les prix montent, le PIB grossit même si on ne produit rien de plus."),
