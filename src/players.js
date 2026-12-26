@@ -150,7 +150,9 @@ function pickAns(k) {
     '<div class="suite"><button class="lien" data-go="t-' + q.t.id + '">Relire la fiche</button><button class="btn p" data-act="qnext">' + (der ? "Voir le résultat" : "Question suivante") + "</button></div>";
   motsLexique($("#apres .expl"), new Set(), 4);
   const nx = $('[data-act="qnext"]'); if (nx) nx.focus({ preventScroll: true });
-  const v = $("#apres .verdict"); if (v && v.getBoundingClientRect().top > innerHeight * 0.72) v.scrollIntoView({ behavior: calme() ? "auto" : "smooth", block: "center" });
+  /* toute l'explication devient visible d'elle-même : on glisse juste ce qu'il faut, sans faire sortir le verdict de l'écran */
+  const r = $("#apres").getBoundingClientRect(), dy = Math.min(r.bottom - innerHeight, r.top - 48);
+  if (dy > 4) scrollBy({ top: dy, behavior: calme() ? "auto" : "smooth" });
 }
 ACT.pick = (el) => pickAns(+el.dataset.k);
 ACT.qnext = () => { if (!QZ) return; QZ.i++; scrollTo(0, 0); drawQuiz(); };

@@ -86,7 +86,7 @@ mark { background: var(--tint); color: inherit; border-radius: 4px; padding: 0 .
 .brand { font-weight: 640; font-size: 20px; letter-spacing: -.03em; display: flex; align-items: center; gap: 9px; }
 .brand svg { width: 28px; height: 28px; stroke: var(--blue2); stroke-width: 3.200; fill: none; }
 :root[data-theme=dark] .brand svg { stroke: var(--gold); }
-.top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 6px; height: 58px; margin: 0 calc(-1 * var(--g)); padding: 0 calc(var(--g) - 8px) 0 var(--g); background: color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 6px; height: 58px; margin: 0 calc(-1 * var(--g)); padding: 0 calc(var(--g) - 8px) 0 var(--g); background: var(--bg); }
 .top.retour { padding-left: calc(var(--g) - 12px); }
 .top .ou { font-weight: 600; font-size: 15.500px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top .ou span { color: var(--fa); font-weight: 500; }
@@ -96,7 +96,7 @@ mark { background: var(--tint); color: inherit; border-radius: 4px; padding: 0 .
 .jb .ic { width: 16px; height: 16px; color: var(--mu); }
 .lu { position: fixed; top: 0; left: 0; height: 3px; width: 100%; transform-origin: 0 0; transform: scaleX(var(--l, 0)); background: var(--enc); z-index: 40; }
 
-.bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; display: grid; grid-template-columns: repeat(5, 1fr); padding: 5px 6px calc(5px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bg) 94%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid var(--ln); }
+.bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; display: grid; grid-template-columns: repeat(5, 1fr); padding: 5px 6px calc(5px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--ln); }
 .bottom a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px 5px; border-radius: 12px; color: var(--fa); font-size: 11.500px; font-weight: 550; line-height: 1.25; }
 .bottom a.on { color: var(--tx); }
 .bottom a.on .ic { color: var(--navc, var(--tx)); }
